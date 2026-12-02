@@ -1,0 +1,95 @@
+name: Build & Deploy to InfinityFree
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Preview FTP changes without uploading"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'deploy-infinityfree' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build-and-deploy:
+    name: Build & Deploy
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 12
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm run lint
+
+      - name: Build production bundle
+        run: pnpm run build
+
+      - name: Check InfinityFree 10 MB file size limit
+        run: |
+          oversized=$(find dist -type f -size +10000000c)
+          if [ -n "$oversized" ]; then
+            while IFS= read -r file; do
+              size=$(du -h "$file" | cut -f1)
+              echo "::warning file=$file::Exceeds InfinityFree's 10 MB per-file limit ($size) and will be deleted by the host after upload."
+            done <<< "$oversized"
+          fi
+
+      - name: Verify FTP secrets are configured
+        if: github.event_name != 'pull_request'
+        env:
+          HAS_USERNAME: ${{ secrets.FTP_USERNAME != '' }}
+          HAS_PASSWORD: ${{ secrets.FTP_PASSWORD != '' }}
+        run: |
+          if [ "$HAS_USERNAME" != "true" ] || [ "$HAS_PASSWORD" != "true" ]; then
+            echo "::error::Missing FTP_USERNAME or FTP_PASSWORD repository secrets. Add them under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+      - name: Deploy dist/ to InfinityFree via FTPS
+        if: github.event_name != 'pull_request'
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER || 'ftpupload.net' }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          # InfinityFree supports Explicit FTPS (AUTH TLS) on port 21.
+          # If Pure-FTPd drops data connections, switch protocol to 'ftp'.
+          protocol: ftps
+          port: 21
+          security: loose
+          local-dir: ./dist/
+          server-dir: ${{ secrets.FTP_SERVER_DIR || '/htdocs/' }}
+          timeout: 180000
+          dry-run: ${{ inputs.dry_run || false }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.htaccess
+            **/.well-known/**
+            **/cgi-bin/**
