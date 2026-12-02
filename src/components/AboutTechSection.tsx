@@ -1,8 +1,8 @@
 import React, { useState, useMemo } from 'react';
-import { motion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
 import { InfiniteSpiral } from './InfiniteSpiral';
 import { TechItem, TECH_ITEMS, TechLogo, TechId } from './TechLogos';
-import { Mail, ArrowUpRight, Copy, Check, Github, Linkedin, Facebook } from 'lucide-react';
+import { Mail, ArrowUpRight, ArrowDownRight, Copy, Check, Github, Linkedin, Facebook } from 'lucide-react';
 
 import me from '../assets/me.jpg';
 
@@ -10,6 +10,61 @@ interface AboutTechSectionProps {
   onSelectTechForFilter?: (tech: TechItem) => void;
   selectedTechId?: string | null;
 }
+
+interface TimelineEntry {
+  period: string;
+  title: string;
+  org: string;
+  detail: string;
+}
+
+const EDUCATION_ITEMS: TimelineEntry[] = [
+  {
+    period: '2023 -\nPRESENT',
+    title: 'B.S. Information Technology',
+    org: 'Negros Oriental State University (NORSU)',
+    detail: 'DOST-SEI Scholar • 4th Year Senior',
+  },
+  {
+    period: '2026',
+    title: 'Big Data & AI Training',
+    org: 'Silliman University - Hannam University / KOICA',
+    detail: '120-hour specialized program',
+  },
+];
+
+const EXPERIENCE_ITEMS: TimelineEntry[] = [
+  {
+    period: '2026 -\nTODAY',
+    title: 'Frontend Developer',
+    org: 'NORSU MIS & EDP Unit (SMS Enrollment System)',
+    detail: 'Registration funnels, loadslip PDF pipelines (React, TS)',
+  },
+  {
+    period: '2026',
+    title: 'Lead Developer & Full Stack',
+    org: 'NIEL — Agentic AI University Assistant',
+    detail: 'LangGraph multi-agent RAG, FAISS search, Dijkstra map',
+  },
+  {
+    period: '2024 -\nTODAY',
+    title: 'CEO & Lead Developer',
+    org: 'TaskBuddy (DICT PSC 9 Regional Finalist)',
+    detail: 'Escrow micro-economy, student gig platform (FastAPI & React)',
+  },
+  {
+    period: '2026',
+    title: 'Faculty Evaluation Platform',
+    org: 'Capstone Project (QUAMC)',
+    detail: 'Full-stack development (Symfony & React)',
+  },
+  {
+    period: '2026',
+    title: 'Cyber Defense Competitor',
+    org: 'Army CDX TRON & DICT HackForGov',
+    detail: 'Blue-team analysis & CTF challenges',
+  },
+];
 
 const getTechSvgDataUri = (id: TechId): string => {
   switch (id) {
@@ -45,6 +100,7 @@ export const AboutTechSection: React.FC<AboutTechSectionProps> = ({
   selectedTechId,
 }) => {
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState<'education' | 'experience' | null>(null);
   const email = 'clintjayestrellanes17@gmail.com';
 
   const handleCopyEmail = (e: React.MouseEvent) => {
@@ -52,6 +108,10 @@ export const AboutTechSection: React.FC<AboutTechSectionProps> = ({
     navigator.clipboard.writeText(email);
     setCopiedEmail(true);
     setTimeout(() => setCopiedEmail(false), 2200);
+  };
+
+  const toggleDropdown = (tab: 'education' | 'experience') => {
+    setOpenDropdown((prev) => (prev === tab ? null : tab));
   };
 
   const spiralItems = useMemo(() => {
@@ -67,17 +127,25 @@ export const AboutTechSection: React.FC<AboutTechSectionProps> = ({
     }));
   }, [onSelectTechForFilter]);
 
+  const dropdownTabs: Array<{
+    id: 'education' | 'experience';
+    index: string;
+    title: string;
+    items: TimelineEntry[];
+  }> = [
+    { id: 'education', index: '01', title: 'education', items: EDUCATION_ITEMS },
+    { id: 'experience', index: '02', title: 'experience', items: EXPERIENCE_ITEMS },
+  ];
+
   return (
     <section
       id="about"
-      className="relative w-full min-h-screen bg-white text-[#111111] px-4 sm:px-8 md:px-12 lg:px-16 py-16 sm:py-20 border-t border-neutral-200/80 select-text"
+      className="relative w-full bg-white text-[#111111] px-4 sm:px-8 md:px-12 lg:px-16 py-16 sm:py-24 border-t border-neutral-200/80 select-text"
     >
       <div className="max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
-          
-          {/* LEFT COLUMN: Headline, Photo + Bio, Contact + Socials */}
+        {/* ROW 1: Headline + Photo & Bio (Left) | 3D Floating Tech Stack (Right) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           <div className="lg:col-span-7 flex flex-col">
-            
             <motion.h2
               initial={{ opacity: 0, y: 15 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -96,7 +164,7 @@ export const AboutTechSection: React.FC<AboutTechSectionProps> = ({
                     src={me}
                     alt="Clint Jay Estrellanes"
                     referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover filter grayscale contrast-125"
+                    className="w-full h-full object-cover filter grayscale contrast-125 hover:grayscale-0 hover:contrast-100 transition-[filter] duration-500 ease-out"
                   />
                 </div>
               </div>
@@ -104,226 +172,196 @@ export const AboutTechSection: React.FC<AboutTechSectionProps> = ({
               {/* Bio Paragraphs */}
               <div className="sm:col-span-7 space-y-4 text-xs sm:text-[13px] leading-relaxed text-neutral-700">
                 <p>
-                  I&apos;m <strong className="font-bold text-neutral-950">Clint Jay Estrellanes</strong>, an Information Technology senior at Negros Oriental State University and a DOST-SEI scholar based in Dumaguete City.
+                  I&apos;m <strong className="font-bold text-neutral-950">Clint Jay Estrellanes</strong>, a Full Stack Web Developer based in Dumaguete City.
                 </p>
                 <p>
-                  I am deeply passionate about <strong className="font-semibold text-neutral-900">AI engineering</strong> and the intersection between dependable software architecture and applied intelligence. Rather than treating AI as a superficial novelty, I focus on engineering practical, end-to-end systems—integrating Retrieval-Augmented Generation (RAG), vector search, and agentic workflows into production-ready platforms built with Python, TypeScript, React, Next.js, and Docker.
+                  I am deeply passionate about <strong className="font-semibold text-neutral-900">web engineering</strong> and the intersection between dependable software architecture and applied intelligence. I focus on engineering practical, end-to-end systems—building full-stack platforms, APIs, and applied AI workflows with Python, TypeScript, React, Next.js, and Docker.
                 </p>
                 <p>
-                  My work spans leading development on <strong className="font-semibold text-neutral-900">NIEL</strong> (as Lead Developer & Full Stack Developer for NORSU&apos;s agentic RAG assistant), building modular client-side architectures for the university&apos;s <strong className="font-semibold text-neutral-900">Student Management System (SMS)</strong> as Frontend Developer, and serving as <strong className="font-semibold text-neutral-900">CEO & Lead Developer</strong> of TaskBuddy (DICT PSC 9 Regional Finalist). Whether architecting multi-agent graphs or engineering production web applications, I build with a clear compass: clean structure, deterministic execution, and real-world utility over hype.
+                  My work spans leading development on <strong className="font-semibold text-neutral-900">NIEL</strong> (as Lead Developer &amp; Full Stack Developer for NORSU&apos;s agentic RAG assistant), building modular client-side architectures for the university&apos;s <strong className="font-semibold text-neutral-900">Student Management System (SMS)</strong> as Frontend Developer, and serving as <strong className="font-semibold text-neutral-900">CEO &amp; Lead Developer</strong> of TaskBuddy (DICT PSC 9 Regional Finalist). Whether architecting multi-agent graphs or engineering production web applications, I build with a clear compass: clean structure, deterministic execution, and real-world utility over hype.
                 </p>
               </div>
             </div>
-
-            {/* Bottom Row: Direct Contact & Social Links (under photo) + Quote (under bio) */}
-            <div className="grid grid-cols-1 sm:grid-cols-12 gap-8 items-start mt-10 pt-4">
-              
-              {/* Contact & Social Links */}
-              <div className="sm:col-span-5 space-y-3">
-                <span className="block text-xs font-bold text-neutral-950 lowercase tracking-tight">
-                  contact & profiles
-                </span>
-                
-                {/* Email Address */}
-                <div className="flex items-center gap-2">
-                  <Mail className="w-3.5 h-3.5 text-neutral-900 shrink-0" />
-                  <a
-                    href={`mailto:${email}`}
-                    className="text-xs text-neutral-800 hover:text-black hover:underline underline-offset-2 break-all"
-                  >
-                    {email}
-                  </a>
-                  <button
-                    onClick={handleCopyEmail}
-                    title="Copy email"
-                    className="p-1 text-neutral-400 hover:text-neutral-900 transition-colors"
-                  >
-                    {copiedEmail ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
-                  </button>
-                </div>
-
-                {/* Social Profiles */}
-                <div className="pt-2 flex flex-col gap-2">
-                  <a
-                    href="https://github.com/clintestrellanes"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group inline-flex items-center justify-between text-xs text-neutral-700 hover:text-neutral-950 transition-colors"
-                  >
-                    <span className="flex items-center gap-2">
-                      <Github className="w-3.5 h-3.5 text-neutral-900 shrink-0" />
-                      <span>GitHub</span>
-                    </span>
-                    <ArrowUpRight className="w-3 h-3 text-neutral-400 group-hover:text-neutral-950 transition-colors" />
-                  </a>
-
-                  <a
-                    href="https://www.linkedin.com/in/clint-jay-estrellanes-564957282/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group inline-flex items-center justify-between text-xs text-neutral-700 hover:text-neutral-950 transition-colors"
-                  >
-                    <span className="flex items-center gap-2">
-                      <Linkedin className="w-3.5 h-3.5 text-neutral-900 shrink-0" />
-                      <span>LinkedIn</span>
-                    </span>
-                    <ArrowUpRight className="w-3 h-3 text-neutral-400 group-hover:text-neutral-950 transition-colors" />
-                  </a>
-
-                  <a
-                    href="https://www.facebook.com/clintjay.estrellanes.7/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group inline-flex items-center justify-between text-xs text-neutral-700 hover:text-neutral-950 transition-colors"
-                  >
-                    <span className="flex items-center gap-2">
-                      <Facebook className="w-3.5 h-3.5 text-neutral-900 shrink-0" />
-                      <span>Facebook</span>
-                    </span>
-                    <ArrowUpRight className="w-3 h-3 text-neutral-400 group-hover:text-neutral-950 transition-colors" />
-                  </a>
-                </div>
-              </div>
-
-              {/* Quote Block */}
-              <div className="sm:col-span-7">
-                <blockquote className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-neutral-950 leading-tight font-display">
-                  “Clarity, reliable data, and steady execution matter far more than unnecessary complexity.”
-                </blockquote>
-              </div>
-            </div>
-
           </div>
 
-          {/* RIGHT COLUMN: Education, Experience, and Floating Tech Stack */}
-          <div className="lg:col-span-5 space-y-8 sm:space-y-10 lg:pl-6">
-            
-            {/* Education Section */}
-            <div>
-              <h3 className="text-xs font-bold text-neutral-950 lowercase tracking-tight mb-5 sm:mb-6">
-                education
+          {/* Right Column: Floating Logos Tech Stack */}
+          <div className="lg:col-span-5 lg:pl-6 flex flex-col">
+            <div className="flex items-baseline justify-between mb-4">
+              <h3 className="text-xs font-bold text-neutral-950 lowercase tracking-tight">
+                tech stack &amp; tools
               </h3>
-              
-              <div className="space-y-5 sm:space-y-6">
-                <div className="grid grid-cols-[80px_1fr] sm:grid-cols-[95px_1fr] gap-x-3 sm:gap-x-4 items-start text-xs">
-                  <span className="text-[10px] font-mono uppercase text-neutral-500 leading-tight pt-0.5">
-                    2023 -<br />PRESENT
-                  </span>
-                  <div className="space-y-0.5">
-                    <h4 className="font-bold text-neutral-950 leading-tight">B.S. Information Technology</h4>
-                    <p className="text-neutral-600 text-[11px]">Negros Oriental State University (NORSU)</p>
-                    <p className="text-neutral-500 text-[11px]">DOST-SEI Scholar • 4th Year Senior</p>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-[80px_1fr] sm:grid-cols-[95px_1fr] gap-x-3 sm:gap-x-4 items-start text-xs">
-                  <span className="text-[10px] font-mono uppercase text-neutral-500 leading-tight pt-0.5">
-                    2026
-                  </span>
-                  <div className="space-y-0.5">
-                    <h4 className="font-bold text-neutral-950 leading-tight">Big Data & AI Training</h4>
-                    <p className="text-neutral-600 text-[11px]">Silliman University - Hannam University / KOICA</p>
-                    <p className="text-neutral-500 text-[11px]">120-hour specialized program</p>
-                  </div>
-                </div>
-              </div>
+              <span className="text-[10px] font-mono text-neutral-400">
+                {selectedTechId ? `Selected: ${selectedTechId}` : ''}
+              </span>
             </div>
 
-            {/* Experience Section */}
-            <div>
-              <h3 className="text-xs font-bold text-neutral-950 lowercase tracking-tight mb-5 sm:mb-6">
-                experience
-              </h3>
+            <div className="w-full relative h-[300px] sm:h-[360px] lg:h-[440px] flex items-center justify-center bg-transparent overflow-hidden">
+              <InfiniteSpiral
+                items={spiralItems}
+                speed={0.45}
+                direction="up"
+                animationMode="all"
+                radius={140}
+                cardWidth={56}
+                cardHeight={56}
+                verticalSpacing={48}
+                cardsPerTurn={6}
+                perspective={850}
+                pauseOnHover={true}
+                className="h-full w-full"
+              />
+            </div>
+          </div>
+        </div>
 
-              <div className="space-y-5 sm:space-y-6">
-                <div className="grid grid-cols-[80px_1fr] sm:grid-cols-[95px_1fr] gap-x-3 sm:gap-x-4 items-start text-xs">
-                  <span className="text-[10px] font-mono uppercase text-neutral-500 leading-tight pt-0.5">
-                    2026 -<br />TODAY
-                  </span>
-                  <div className="space-y-0.5">
-                    <h4 className="font-bold text-neutral-950 leading-tight">Frontend Developer</h4>
-                    <p className="text-neutral-600 text-[11px]">NORSU MIS & EDP Unit (SMS Enrollment System)</p>
-                    <p className="text-neutral-500 text-[11px]">Registration funnels, loadslip PDF pipelines (React, TS)</p>
+        {/* ROW 2: Education & Experience Pressable Dropdown Tabs */}
+        <div className="mt-14 sm:mt-20 border-t border-neutral-300">
+          {dropdownTabs.map((tab) => {
+            const isOpen = openDropdown === tab.id;
+            return (
+              <div key={tab.id} className="border-b border-neutral-300">
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  aria-controls={`about-tab-${tab.id}`}
+                  onClick={() => toggleDropdown(tab.id)}
+                  className="w-full py-6 sm:py-7 flex items-start justify-between gap-4 text-left cursor-pointer group"
+                >
+                  <div className="flex items-start">
+                    <span className="text-[11px] font-mono text-neutral-300 pt-1.5 sm:pt-2 w-8 sm:w-10 shrink-0 select-none">
+                      {tab.index}
+                    </span>
+                    <span className="text-2xl sm:text-3xl md:text-[34px] font-normal tracking-tight text-neutral-950 font-display leading-tight lowercase group-hover:text-neutral-600 transition-colors">
+                      {tab.title}
+                    </span>
                   </div>
-                </div>
 
-                <div className="grid grid-cols-[80px_1fr] sm:grid-cols-[95px_1fr] gap-x-3 sm:gap-x-4 items-start text-xs">
-                  <span className="text-[10px] font-mono uppercase text-neutral-500 leading-tight pt-0.5">
-                    2026
+                  <span
+                    className="mt-1.5 text-neutral-900 group-hover:text-neutral-600 transition-colors shrink-0"
+                    aria-hidden="true"
+                  >
+                    {isOpen ? (
+                      <ArrowUpRight className="w-5 h-5 sm:w-6 sm:h-6 stroke-[1.5]" />
+                    ) : (
+                      <ArrowDownRight className="w-5 h-5 sm:w-6 sm:h-6 stroke-[1.5]" />
+                    )}
                   </span>
-                  <div className="space-y-0.5">
-                    <h4 className="font-bold text-neutral-950 leading-tight">Lead Developer & Full Stack</h4>
-                    <p className="text-neutral-600 text-[11px]">NIEL — Agentic AI University Assistant</p>
-                    <p className="text-neutral-500 text-[11px]">LangGraph multi-agent RAG, FAISS search, Dijkstra map</p>
-                  </div>
-                </div>
+                </button>
 
-                <div className="grid grid-cols-[80px_1fr] sm:grid-cols-[95px_1fr] gap-x-3 sm:gap-x-4 items-start text-xs">
-                  <span className="text-[10px] font-mono uppercase text-neutral-500 leading-tight pt-0.5">
-                    2024 -<br />TODAY
-                  </span>
-                  <div className="space-y-0.5">
-                    <h4 className="font-bold text-neutral-950 leading-tight">CEO & Lead Developer</h4>
-                    <p className="text-neutral-600 text-[11px]">TaskBuddy (DICT PSC 9 Regional Finalist)</p>
-                    <p className="text-neutral-500 text-[11px]">Escrow micro-economy, student gig platform (FastAPI & React)</p>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-[80px_1fr] sm:grid-cols-[95px_1fr] gap-x-3 sm:gap-x-4 items-start text-xs">
-                  <span className="text-[10px] font-mono uppercase text-neutral-500 leading-tight pt-0.5">
-                    2026
-                  </span>
-                  <div className="space-y-0.5">
-                    <h4 className="font-bold text-neutral-950 leading-tight">Faculty Evaluation Platform</h4>
-                    <p className="text-neutral-600 text-[11px]">Capstone Project (QUAMC)</p>
-                    <p className="text-neutral-500 text-[11px]">Full-stack development (Symfony & React)</p>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-[80px_1fr] sm:grid-cols-[95px_1fr] gap-x-3 sm:gap-x-4 items-start text-xs">
-                  <span className="text-[10px] font-mono uppercase text-neutral-500 leading-tight pt-0.5">
-                    2026
-                  </span>
-                  <div className="space-y-0.5">
-                    <h4 className="font-bold text-neutral-950 leading-tight">Cyber Defense Competitor</h4>
-                    <p className="text-neutral-600 text-[11px]">Army CDX TRON & DICT HackForGov</p>
-                    <p className="text-neutral-500 text-[11px]">Blue-team analysis & CTF challenges</p>
-                  </div>
-                </div>
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      id={`about-tab-${tab.id}`}
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                      className="overflow-hidden"
+                    >
+                      <div className="pl-8 sm:pl-10 pb-7 sm:pb-9 pr-2 sm:pr-8">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-6">
+                          {tab.items.map((item) => (
+                            <div
+                              key={`${tab.id}-${item.title}`}
+                              className="grid grid-cols-[84px_1fr] sm:grid-cols-[100px_1fr] gap-x-4 items-start text-xs"
+                            >
+                              <span className="text-[10px] font-mono uppercase text-neutral-500 leading-tight pt-0.5 whitespace-pre-line">
+                                {item.period}
+                              </span>
+                              <div className="space-y-0.5">
+                                <h4 className="font-bold text-neutral-950 text-xs sm:text-[13px] leading-snug">
+                                  {item.title}
+                                </h4>
+                                <p className="text-neutral-600 text-[11px] sm:text-xs">{item.org}</p>
+                                <p className="text-neutral-500 text-[11px] sm:text-xs">{item.detail}</p>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
+            );
+          })}
+        </div>
+
+        {/* ROW 3: Direct Contact & Social Links + Quote */}
+        <div className="grid grid-cols-1 sm:grid-cols-12 gap-8 lg:gap-14 items-start mt-14 sm:mt-16">
+          {/* Contact & Social Links */}
+          <div className="sm:col-span-5 lg:col-span-4 space-y-3">
+            <span className="block text-xs font-bold text-neutral-950 lowercase tracking-tight">
+              contact &amp; profiles
+            </span>
+
+            {/* Email Address */}
+            <div className="flex items-center gap-2">
+              <Mail className="w-3.5 h-3.5 text-neutral-900 shrink-0" />
+              <a
+                href={`mailto:${email}`}
+                className="text-xs text-neutral-800 hover:text-black hover:underline underline-offset-2 break-all"
+              >
+                {email}
+              </a>
+              <button
+                onClick={handleCopyEmail}
+                title="Copy email"
+                className="p-1 text-neutral-400 hover:text-neutral-900 transition-colors cursor-pointer"
+              >
+                {copiedEmail ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+              </button>
             </div>
 
-            {/* Bottom Right: Floating Logos Tech Stack */}
-            <div className="pt-8 border-t border-neutral-200/80">
-              <div className="flex items-baseline justify-between mb-4">
-                <h3 className="text-xs font-bold text-neutral-950 lowercase tracking-tight">
-                  tech stack & tools
-                </h3>
-                <span className="text-[10px] font-mono text-neutral-400">
-                  {selectedTechId ? `Selected: ${selectedTechId}` : ''}
+            {/* Social Profiles */}
+            <div className="pt-2 flex flex-col gap-2">
+              <a
+                href="https://github.com/clintestrellanes"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex items-center justify-between text-xs text-neutral-700 hover:text-neutral-950 transition-colors"
+              >
+                <span className="flex items-center gap-2">
+                  <Github className="w-3.5 h-3.5 text-neutral-900 shrink-0" />
+                  <span>GitHub</span>
                 </span>
-              </div>
+                <ArrowUpRight className="w-3 h-3 text-neutral-400 group-hover:text-neutral-950 transition-colors" />
+              </a>
 
-              <div className="w-full relative h-[270px] sm:h-[320px] flex items-center justify-center bg-transparent overflow-hidden">
-                <InfiniteSpiral
-                  items={spiralItems}
-                  speed={0.45}
-                  direction="up"
-                  animationMode="all"
-                  radius={135}
-                  cardWidth={56}
-                  cardHeight={56}
-                  verticalSpacing={48}
-                  cardsPerTurn={6}
-                  perspective={850}
-                  pauseOnHover={true}
-                  className="h-full w-full"
-                />
-              </div>
+              <a
+                href="https://www.linkedin.com/in/clint-jay-estrellanes-564957282/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex items-center justify-between text-xs text-neutral-700 hover:text-neutral-950 transition-colors"
+              >
+                <span className="flex items-center gap-2">
+                  <Linkedin className="w-3.5 h-3.5 text-neutral-900 shrink-0" />
+                  <span>LinkedIn</span>
+                </span>
+                <ArrowUpRight className="w-3 h-3 text-neutral-400 group-hover:text-neutral-950 transition-colors" />
+              </a>
+
+              <a
+                href="https://www.facebook.com/clintjay.estrellanes.7/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex items-center justify-between text-xs text-neutral-700 hover:text-neutral-950 transition-colors"
+              >
+                <span className="flex items-center gap-2">
+                  <Facebook className="w-3.5 h-3.5 text-neutral-900 shrink-0" />
+                  <span>Facebook</span>
+                </span>
+                <ArrowUpRight className="w-3 h-3 text-neutral-400 group-hover:text-neutral-950 transition-colors" />
+              </a>
             </div>
-
           </div>
 
+          {/* Quote Block */}
+          <div className="sm:col-span-7 lg:col-span-8">
+            <blockquote className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-neutral-950 leading-tight font-display max-w-2xl">
+              “Clarity, reliable data, and steady execution matter far more than unnecessary complexity.”
+            </blockquote>
+          </div>
         </div>
       </div>
     </section>

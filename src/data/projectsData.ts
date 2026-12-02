@@ -1,120 +1,109 @@
-import toothalieVideo from '../assets/videos/Toothalie.mp4';
-import smsVideo from '../assets/videos/SMS.mp4';
-import nielVideo from '../assets/videos/NIEL.mp4';
-import norsuSurfersVideo from '../assets/videos/NorsuSurfers.mp4';
+import interNorsuPreview from '../assets/images/internorsu-preview.png';
+import smsPreview from '../assets/images/sms-norsu-preview.png';
 import norsuSurfersPoster from '../assets/images/norsu-surfers-poster.png';
+import nielPreview from '../assets/images/niel-preview.png';
+import toothaliePreview from '../assets/images/toothalie-preview.png';
 import taskbuddyPoster from '../assets/images/TaskBuddy Pitch Deck.png';
+import smsVideo from '../assets/videos/SMS.mp4';
+import norsuSurfersVideo from '../assets/videos/NorsuSurfers.mp4';
+import nielVideo from '../assets/videos/NIEL.mp4';
+import toothalieVideo from '../assets/videos/Toothalie.mp4';
+import { TechId } from '../components/TechLogos';
 
 export interface Project {
   id: string;
   title: string;
   subtitle: string;
-  category: 'Web App' | 'Solo Project' | 'AI / Data' | 'Game' | 'Design System' | 'Interactive 3D';
+  category: 'Web App' | 'Solo Project' | 'AI / Data';
   role: string;
   isSolo?: boolean;
   year: string;
   shortDescription: string;
   fullDescription: string;
-  videoUrl?: string;
-  fallbackPoster?: string;
-  tags: string[];
-  techStack: ('vercel' | 'react' | 'jsx' | 'tsx' | 'python' | 'mysql' | 'docker' | 'git' | 'github')[];
   liveUrl?: string;
+  embeddable?: boolean;
+  fallbackImage?: string;
+  videoUrl?: string;
   githubUrl?: string;
+  tags: string[];
+  techStack: TechId[];
+  highlights: string[];
   metrics?: string;
-  features: string[];
 }
-
-export interface RoleBadgeStyle {
-  dot: string;
-  text: string;
-  border: string;
-  badgeBg: string;
-}
-
-export const getRoleBadgeStyle = (role?: string): RoleBadgeStyle => {
-  if (!role) {
-    return {
-      dot: 'bg-neutral-400',
-      text: 'text-neutral-300',
-      border: 'border-neutral-800',
-      badgeBg: 'bg-neutral-950',
-    };
-  }
-  const lower = role.toLowerCase();
-  if (lower.includes('ceo')) {
-    return {
-      dot: 'bg-amber-400',
-      text: 'text-amber-300',
-      border: 'border-amber-400/40',
-      badgeBg: 'bg-neutral-950',
-    };
-  }
-  if (lower.includes('lead')) {
-    return {
-      dot: 'bg-sky-400',
-      text: 'text-sky-300',
-      border: 'border-sky-400/40',
-      badgeBg: 'bg-neutral-950',
-    };
-  }
-  if (lower.includes('frontend')) {
-    return {
-      dot: 'bg-emerald-400',
-      text: 'text-emerald-300',
-      border: 'border-emerald-400/40',
-      badgeBg: 'bg-neutral-950',
-    };
-  }
-  return {
-    dot: 'bg-teal-400',
-    text: 'text-teal-300',
-    border: 'border-teal-400/40',
-    badgeBg: 'bg-neutral-950',
-  };
-};
 
 export const PROJECTS_DATA: Project[] = [
   {
-    id: 'toothalie-clinic-suite',
-    title: 'Toothalie Dental Clinic System',
-    subtitle: 'Full-cycle clinic management with live queueing & push sync',
-    category: 'Solo Project',
-    role: 'Solo Full Stack Developer',
-    isSolo: true,
-    year: '2025',
+    id: 'internorsu',
+    title: 'interNORSU — Internship & OJT Tracker',
+    subtitle: 'Multi-role QR attendance tracking & OJT lifecycle management for NORSU',
+    category: 'Web App',
+    role: 'Full Stack Developer',
+    year: '2026',
     shortDescription:
-      'Solo Full Stack Developer for an end-to-end dental clinic management system featuring real-time appointment booking, doctor queues, and cross-platform push notifications via WebSockets and Firebase.',
+      'Decoupled digital internship attendance and logbook platform for Negros Oriental State University featuring QR time-in/out scanning, DTR PDF/DOCX exports, bulk log imports, and multi-role workflows for students, companies, advisors, and admins.',
     fullDescription:
-      'Sole developer architecting cross-platform clinic operations with React web management and React Native mobile clients, powered by Symfony API backend, real-time doctor queue streaming, and automated SMS appointment reminders.',
-    videoUrl: toothalieVideo,
-    fallbackPoster: '',
-    tags: ['Solo Project', 'React', 'React Native', 'Symfony', 'WebSockets', 'Firebase', 'MySQL'],
-    techStack: ['react', 'jsx', 'mysql', 'docker', 'git', 'github'],
-    liveUrl: 'https://github.com/clintestrellanes/toothalie',
-    githubUrl: 'https://github.com/clintestrellanes/toothalie',
-    metrics: 'Real-time WebSocket Push Sync',
-    features: ['Interactive chair queue visualizer', 'Digital dental charting grid', 'Cross-platform FCM push notifications'],
+      'Contributed full-stack engineering across the decoupled React 19 + TypeScript SPA frontend and Laravel 12 REST API backend for NORSU\'s university-wide OJT tracking platform. Built student Daily Time Record (DTR) PDF/DOCX export pipelines with live preview, bulk missing-log attendance import with hour recalculation and schedule conflict handling, cross-database active assignment sorting, standalone admin onboarding flows, and multi-role dashboards serving interns, host companies, college advisors, and administrators.',
+    liveUrl: 'https://intern.norsu.online/',
+    embeddable: false,
+    fallbackImage: interNorsuPreview,
+    tags: ['React', 'TypeScript', 'Laravel', 'TanStack Query', 'Tailwind CSS', 'QR Attendance'],
+    techStack: ['react', 'typescript', 'mysql', 'git', 'github'],
+    highlights: [
+      'QR time-in/out scanning and multi-role workflows serving interns, host companies, advisors, and admins.',
+      'Student DTR PDF/DOCX export pipelines with live preview and bulk missing-log attendance imports.',
+      'Decoupled React 19 + TypeScript SPA frontend paired with a Laravel 12 REST API and schedule conflict handling.',
+    ],
+    metrics: 'Live University OJT Platform • Multi-Role QR Attendance',
   },
   {
     id: 'sms-norsu',
     title: 'Student Management System (SMS) NORSU',
-    subtitle: 'Enterprise university student management system & registration funnels',
+    subtitle: 'Enterprise university student portal, enrollment & evaluation platform',
     category: 'Web App',
     role: 'Frontend Developer',
     year: '2026',
     shortDescription:
-      'Frontend Developer responsible for engineering modular SMS NORSU web pipelines using React, TypeScript, and TanStack Query, featuring multi-step registration funnels and automated client-side PDF export.',
+      'Engineered modular SMS NORSU web pipelines using React, TypeScript, and TanStack Query, featuring multi-step student registration funnels, dynamic loadslip viewers, and automated client-side PDF export.',
     fullDescription:
-      'Served as Frontend Developer at the NORSU Management Information System (MIS) & Electronic Data Processing (EDP) Unit. Engineered modular client-side architectures including multi-step student registration funnels, dynamic loadslip viewers, and automated client-side PDF/image export pipelines with TanStack Query optimistic caching.',
+      'Served as Frontend Developer at the NORSU Management Information System (MIS) & Electronic Data Processing (EDP) Unit. Engineered modular client-side architectures including multi-step student registration funnels, dynamic loadslip viewers, resilient API proxy integrations, and automated client-side PDF/image export pipelines powered by TanStack Query caching.',
+    liveUrl: 'https://sms.norsu.online/',
+    embeddable: false,
+    fallbackImage: smsPreview,
     videoUrl: smsVideo,
-    fallbackPoster: '',
-    tags: ['Frontend Developer', 'React', 'TypeScript', 'TanStack Query', 'Tailwind CSS', 'Docker', 'REST API'],
-    techStack: ['react', 'tsx', 'docker', 'git', 'github'],
-    liveUrl: 'https://github.com/clintestrellanes',
-    githubUrl: 'https://github.com/clintestrellanes',
-    metrics: 'University-Wide Enrollment System',
-    features: ['Multi-step registration funnels', 'Dynamic loadslip viewer & PDF exporter', 'TanStack Query optimistic data sync'],
+    tags: ['React', 'TypeScript', 'TanStack Query', 'Tailwind CSS', 'Docker', 'REST API'],
+    techStack: ['react', 'typescript', 'docker', 'git', 'github'],
+    highlights: [
+      'Modular multi-step student registration funnels engineered for the NORSU MIS & EDP Unit.',
+      'Dynamic loadslip viewers with automated client-side PDF and image export pipelines.',
+      'Resilient API proxy integrations backed by TypeScript and TanStack Query client caching.',
+    ],
+    metrics: 'Live University-Wide Student Portal',
+  },
+  {
+    id: 'norsu-surfers',
+    title: 'NORSU Surfers — Retro Arcade Web Game',
+    subtitle: 'Open-source retro arcade runner exhibited at CASICAS 2024',
+    category: 'Solo Project',
+    role: 'Solo Developer & Creator',
+    isSolo: true,
+    year: '2024',
+    shortDescription:
+      'Open-source browser arcade game built and exhibited for the CASICAS Game Showcase, featuring CRT scanline aesthetics, multi-lane obstacle dodging, active power-ups, and campus phrase-collection gameplay.',
+    fullDescription:
+      'Developed as Solo Developer in 2024 upon invitation to exhibit at the university showcase "CASICAS". Built with pure vanilla JavaScript (ES6+) and custom CSS CRT scanline effects, featuring multi-velocity obstacle spawning with lane warning indicators, real-time AABB collision detection, Speed & Immunity power-ups, HTML5 audio, and a collectible campus phrase mechanic ("I LOVE NEGROS ORIENTAL STATE UNIVERSITY").',
+    liveUrl: 'https://clintestrellanes.github.io/Norsu_Surfers/',
+    embeddable: true,
+    fallbackImage: norsuSurfersPoster,
+    videoUrl: norsuSurfersVideo,
+    githubUrl: 'https://github.com/clintestrellanes/Norsu_Surfers',
+    tags: ['JavaScript (ES6+)', 'Game Loop', 'CSS3 CRT Shaders', 'AABB Collision', 'HTML5 Audio'],
+    techStack: ['git', 'github'],
+    highlights: [
+      'Pure vanilla ES6+ game loop with multi-velocity obstacle spawning and real-time AABB collision detection.',
+      'Retro CSS3 CRT scanline aesthetics, lane warning indicators, HTML5 audio, and Speed & Immunity power-ups.',
+      'Open-source solo project exhibited by invitation at CASICAS 2024 with a collectible campus phrase mechanic.',
+    ],
+    metrics: 'Open Source • Invited Exhibitor @ CASICAS 2024',
   },
   {
     id: 'niel-agentic-rag',
@@ -124,17 +113,42 @@ export const PROJECTS_DATA: Project[] = [
     role: 'Lead Developer & Full Stack Developer',
     year: '2026',
     shortDescription:
-      'Lead Developer & Full Stack Developer architecting Negros Oriental State University\'s domain-specific agentic RAG assistant with stateful LangGraph workflows, FAISS semantic search, and NetworkX campus pathfinding.',
+      'Domain-specific agentic RAG university assistant for Negros Oriental State University built with LangGraph workflows, FAISS semantic search, and NetworkX campus pathfinding.',
     fullDescription:
       'Served as Lead Developer and Full Stack Developer, steering system architecture from research to implementation. Built around a stateful graph execution model using LangGraph and FastAPI, integrating unified intent routing, hallucination-evaluating critic loops, NetworkX Dijkstra campus navigation, academic schedule synthesis, and privacy-guarded MySQL telemetry.',
+    fallbackImage: nielPreview,
     videoUrl: nielVideo,
-    fallbackPoster: '',
-    tags: ['Lead Developer', 'Full Stack Developer', 'LangGraph', 'FastAPI', 'FAISS', 'Python', 'React', 'NetworkX'],
-    techStack: ['python', 'react', 'tsx', 'docker', 'git', 'github'],
-    liveUrl: 'https://github.com/clintestrellanes',
-    githubUrl: 'https://github.com/clintestrellanes',
-    metrics: 'Stateful LangGraph • FAISS Semantic Search • Multi-Agent',
-    features: ['Stateful LangGraph multi-agent routing', 'Self-correcting synthesizer & critic loop', 'NetworkX Dijkstra campus map navigation'],
+    tags: ['LangGraph', 'FastAPI', 'FAISS', 'Python', 'React', 'NetworkX'],
+    techStack: ['python', 'fastapi', 'react', 'typescript', 'mysql', 'docker', 'git', 'github'],
+    highlights: [
+      'Stateful multi-agent LangGraph execution with unified intent routing and hallucination-evaluating critic loops.',
+      'Domain-specific FAISS semantic retrieval paired with NetworkX Dijkstra shortest-path campus navigation.',
+      'Full-stack FastAPI and React platform with academic schedule synthesis and privacy-guarded MySQL telemetry.',
+    ],
+    metrics: 'Multi-Agent RAG • FAISS Semantic Search',
+  },
+  {
+    id: 'toothalie-clinic-suite',
+    title: 'Toothalie Dental Clinic System',
+    subtitle: 'Full-cycle clinic management with live queueing & push sync',
+    category: 'Solo Project',
+    role: 'Solo Full Stack Developer',
+    isSolo: true,
+    year: '2025',
+    shortDescription:
+      'End-to-end dental clinic management system featuring real-time appointment booking, doctor queues, digital dental charting, and cross-platform push notifications via WebSockets and Firebase.',
+    fullDescription:
+      'Sole developer architecting cross-platform clinic operations with a React web management suite and React Native mobile clients, backed by a Symfony REST API, real-time doctor queue streaming via WebSockets, Firebase Cloud Messaging notifications, and automated SMS appointment reminders.',
+    fallbackImage: toothaliePreview,
+    videoUrl: toothalieVideo,
+    tags: ['React', 'React Native', 'Symfony', 'WebSockets', 'Firebase', 'MySQL'],
+    techStack: ['react', 'reactnative', 'symfony', 'firebase', 'mysql', 'docker', 'git', 'github'],
+    highlights: [
+      'Cross-platform clinic operations spanning a React web management suite and React Native mobile clients.',
+      'Real-time appointment booking, live doctor queue streaming over WebSockets, and digital dental charting.',
+      'Symfony REST API backend integrated with Firebase Cloud Messaging push alerts and automated SMS reminders.',
+    ],
+    metrics: 'Cross-Platform Web & Mobile • Real-time Sync',
   },
   {
     id: 'taskbuddy-marketplace',
@@ -144,47 +158,17 @@ export const PROJECTS_DATA: Project[] = [
     role: 'CEO & Lead Developer',
     year: '2025',
     shortDescription:
-      'CEO & Lead Developer spearheading TaskBuddy to eliminate student gig scams and ghosting through milestone escrow protection. Selected as Top 25 Regional Finalist out of 146 startup entries in DICT PSC 9 (Region VII).',
+      'Spearheaded TaskBuddy to eliminate student gig scams and payment ghosting through milestone escrow protection. Selected as Top 25 Regional Finalist out of 146 entries in DICT PSC 9 (Region VII).',
     fullDescription:
-      'Served as CEO and Lead Developer, conceiving the product vision, technical architecture, and business execution to eliminate rampant payment ghosting and informal gig fraud affecting university students. Led full-stack engineering with Python/FastAPI and React, establishing a protected campus micro-economy featuring milestone escrow holds, role-based access control (RBAC), and verified student profiles. Selected into the Top 25 Regional Finalists out of 146 competing entries from 23 universities at the DICT Philippine Startup Challenge 9 (PSC 9, Central Visayas) and 2025 Visayas Startup Awards Finalist.',
-    videoUrl: '',
-    fallbackPoster: taskbuddyPoster,
-    tags: ['CEO & Lead Dev', 'DICT PSC 9 Finalist', 'FastAPI', 'React', 'Tailwind CSS', 'MySQL', 'JWT Auth'],
-    techStack: ['python', 'react', 'tsx', 'mysql', 'vercel', 'git', 'github'],
-    liveUrl: 'https://github.com/clintestrellanes/taskbuddy',
-    githubUrl: 'https://github.com/clintestrellanes/taskbuddy',
+      'Served as CEO and Lead Developer, conceiving the product vision, technical architecture, and business execution to address payment ghosting and informal gig fraud affecting university students. Led full-stack engineering with Python/FastAPI and React, establishing a protected campus micro-economy with milestone escrow holds, role-based access control (RBAC), and verified student profiles. Selected into the Top 25 Regional Finalists out of 146 competing entries from 23 universities at the DICT Philippine Startup Challenge 9 (Central Visayas) and 2025 Visayas Startup Awards Finalist.',
+    fallbackImage: taskbuddyPoster,
+    tags: ['DICT PSC 9 Finalist', 'FastAPI', 'React', 'Tailwind CSS', 'MySQL', 'JWT Auth', 'On Hold'],
+    techStack: ['python', 'fastapi', 'react', 'typescript', 'mysql', 'git', 'github'],
+    highlights: [
+      'Built to eliminate student gig scams and payment ghosting through milestone escrow protection.',
+      'Full-stack Python/FastAPI and React architecture with RBAC, JWT auth, and verified student profiles.',
+      'Top 25 Regional Finalist out of 146 entries (23 universities) at DICT PSC 9 and 2025 Visayas Startup Awards Finalist.',
+    ],
     metrics: 'Top 25 of 146 in DICT PSC 9 (Region VII)',
-    features: [
-      'Selected into the Top 25 Regional Finalists out of 146 entries at DICT PSC 9 (Central Visayas)',
-      'Solves student gig scams & ghosting via milestone escrow holds',
-      'Granular role-based access control (RBAC) for student workers and clients',
-      'Instant quote bidding pipeline with built-in delivery verification',
-    ],
-  },
-  {
-    id: 'norsu-surfers',
-    title: 'NORSU Surfers — Retro Arcade Web Game',
-    subtitle: 'Exhibited retro arcade runner built for the CASICAS 2024 Game Showcase',
-    category: 'Solo Project',
-    role: 'Solo Developer & Creator',
-    isSolo: true,
-    year: '2024',
-    shortDescription:
-      'Solo Developer & Creator for an arcade browser game developed and exhibited for the CASICAS Game Showcase, featuring CRT aesthetics, multi-lane obstacle dodging, and university phrase-collection gameplay.',
-    fullDescription:
-      'Developed as Solo Developer in 2024 upon invitation to showcase at the university event "CASICAS". Built using pure vanilla JavaScript (ES6+) and custom CSS CRT scanline shaders, the game features dynamic multi-velocity enemy spawning with road warning indicators, real-time AABB collision detection, active power-ups (Speed & Immunity), and a campus phrase-collection mechanic ("I LOVE NEGROS ORIENTAL STATE UNIVERSITY").',
-    videoUrl: norsuSurfersVideo,
-    fallbackPoster: norsuSurfersPoster,
-    tags: ['Solo Project', 'JavaScript (ES6+)', 'Game Loop', 'CSS3 CRT Shaders', 'Arcade', 'AABB Collision', 'HTML5 Audio'],
-    techStack: ['git', 'github', 'vercel'],
-    liveUrl: 'https://github.com/clintestrellanes/Norsu_Surfers',
-    githubUrl: 'https://github.com/clintestrellanes/Norsu_Surfers',
-    metrics: 'Solo Project • Invited Exhibitor @ CASICAS 2024',
-    features: [
-      'Official game entry exhibited at the CASICAS 2024 showcase',
-      'Dynamic multi-speed enemy spawning with lane warning indicators',
-      'University phrase letter collection with real-time AABB collision & power-up systems',
-    ],
   },
 ];
-

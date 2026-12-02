@@ -3,14 +3,11 @@ import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { AboutTechSection } from './components/AboutTechSection';
 import { ProjectsSection } from './components/ProjectsSection';
-import { ProjectModal } from './components/ProjectModal';
 import { Footer } from './components/Footer';
-import { Project } from './data/projectsData';
 import { TechItem } from './components/TechLogos';
 
 export default function App() {
   const [activeSection, setActiveSection] = useState<'hero' | 'about' | 'projects'>('hero');
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [selectedTechFilter, setSelectedTechFilter] = useState<TechItem | null>(null);
 
   // Scrollspy to update active section in navbar
@@ -64,18 +61,17 @@ export default function App() {
       <Navbar activeSection={activeSection} />
 
       <main className="flex-1 w-full">
-        {/* SECTION 1: Welcome SplitText animation -> transition to Portfolio + ShinyText Name + 2026 */}
+        {/* SECTION 1: Name SplitText intro */}
         <HeroSection onScrollToNext={handleScrollToAbout} />
 
-        {/* SECTION 2: Image 2 verbatim left side + "Lets Connect!" CTA + InfiniteSpiral of tech stack logos */}
+        {/* SECTION 2: About bio, contact, experience & 3D InfiniteSpiral tech stack */}
         <AboutTechSection
           onSelectTechForFilter={handleSelectTech}
           selectedTechId={selectedTechFilter?.id}
         />
 
-        {/* SECTION 3: 3-column project showcase with looping video navigation previews & tags */}
+        {/* SECTION 3: Alternating editorial project spreads */}
         <ProjectsSection
-          onSelectProject={(project) => setSelectedProject(project)}
           selectedTechFilter={selectedTechFilter}
           onClearTechFilter={() => setSelectedTechFilter(null)}
         />
@@ -83,12 +79,6 @@ export default function App() {
 
       {/* Footer */}
       <Footer />
-
-      {/* Project Case Study Deep Dive Modal */}
-      <ProjectModal
-        project={selectedProject}
-        onClose={() => setSelectedProject(null)}
-      />
     </div>
   );
 }
