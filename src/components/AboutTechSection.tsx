@@ -101,7 +101,16 @@ export const AboutTechSection: React.FC<AboutTechSectionProps> = ({
 }) => {
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<'education' | 'experience' | null>(null);
+  const [isCompact, setIsCompact] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 640 : false
+  );
   const email = 'clintjayestrellanes17@gmail.com';
+
+  React.useEffect(() => {
+    const handleResize = () => setIsCompact(window.innerWidth < 640);
+    window.addEventListener('resize', handleResize, { passive: true });
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   const handleCopyEmail = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -122,10 +131,10 @@ export const AboutTechSection: React.FC<AboutTechSectionProps> = ({
       category: tech.category,
       alt: `${tech.name} logo`,
       src: getTechSvgDataUri(tech.id),
-      icon: <TechLogo id={tech.id} size={36} />,
+      icon: <TechLogo id={tech.id} size={isCompact ? 38 : 46} />,
       onClick: () => onSelectTechForFilter?.(tech),
     }));
-  }, [onSelectTechForFilter]);
+  }, [onSelectTechForFilter, isCompact]);
 
   const dropdownTabs: Array<{
     id: 'education' | 'experience';
@@ -143,20 +152,11 @@ export const AboutTechSection: React.FC<AboutTechSectionProps> = ({
       className="relative w-full bg-white text-[#111111] px-4 sm:px-8 md:px-12 lg:px-16 py-16 sm:py-24 border-t border-neutral-200/80 select-text"
     >
       <div className="max-w-7xl mx-auto">
-        {/* ROW 1: Headline + Photo & Bio (Left) | 3D Floating Tech Stack (Right) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+        {/* ROW 1: Photo, Bio & Contact/Profiles (Left) | Enlarged 3D Tech Stack (Right) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+          {/* Left Column: Portrait + Bio, with Contact & Profiles directly below */}
           <div className="lg:col-span-7 flex flex-col">
-            <motion.h2
-              initial={{ opacity: 0, y: 15 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-neutral-950 leading-[1.12] sm:leading-[1.08] font-display max-w-2xl mb-8 sm:mb-12"
-            >
-              Building practical software and applied AI systems with clean structure, reliable code, and genuine utility.
-            </motion.h2>
-
-            <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 sm:gap-8 items-start">
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 sm:gap-8 items-center">
               {/* Photo */}
               <div className="sm:col-span-5 max-w-[280px] sm:max-w-none mx-auto sm:mx-0 w-full">
                 <div className="relative aspect-[4/5] rounded-xl sm:rounded-none overflow-hidden bg-neutral-950">
@@ -170,24 +170,88 @@ export const AboutTechSection: React.FC<AboutTechSectionProps> = ({
               </div>
 
               {/* Bio Paragraphs */}
-              <div className="sm:col-span-7 space-y-4 text-xs sm:text-[13px] leading-relaxed text-neutral-700">
+              <div className="sm:col-span-7 space-y-4 text-sm sm:text-[15px] leading-relaxed text-neutral-700">
                 <p>
-                  I&apos;m <strong className="font-bold text-neutral-950">Clint Jay Estrellanes</strong>, a Full Stack Web Developer based in Dumaguete City.
+                  I&apos;m <strong className="font-bold text-neutral-950">Clint Jay Estrellanes</strong>, a Developer and Tech Enthusiast. I enjoy creating ideas into reality. I explore, build, and utilize new technology to build systems effectively and efficiently.
                 </p>
                 <p>
-                  I am deeply passionate about <strong className="font-semibold text-neutral-900">web engineering</strong> and the intersection between dependable software architecture and applied intelligence. I focus on engineering practical, end-to-end systems—building full-stack platforms, APIs, and applied AI workflows with Python, TypeScript, React, Next.js, and Docker.
+                  I like to be surrounded by brilliant minds with the same goals as me. I&apos;ve led teams, worked with them, and also worked alone. Both ways are exciting and manageable to me. Basically building and a little bit of breaking things. For security purposes, of course.
                 </p>
-                <p>
-                  My work spans leading development on <strong className="font-semibold text-neutral-900">NIEL</strong> (as Lead Developer &amp; Full Stack Developer for NORSU&apos;s agentic RAG assistant), building modular client-side architectures for the university&apos;s <strong className="font-semibold text-neutral-900">Student Management System (SMS)</strong> as Frontend Developer, and serving as <strong className="font-semibold text-neutral-900">CEO &amp; Lead Developer</strong> of TaskBuddy (DICT PSC 9 Regional Finalist). Whether architecting multi-agent graphs or engineering production web applications, I build with a clear compass: clean structure, deterministic execution, and real-world utility over hype.
-                </p>
+              </div>
+            </div>
+
+            {/* Contact & Social Profiles (Below Picture & Body) */}
+            <div className="mt-8 pt-6 border-t border-neutral-200/80 max-w-md space-y-3">
+              <span className="block text-xs font-bold text-neutral-950 lowercase tracking-tight">
+                contact &amp; profiles
+              </span>
+
+              {/* Email Address */}
+              <div className="flex items-center gap-2">
+                <Mail className="w-3.5 h-3.5 text-neutral-900 shrink-0" />
+                <a
+                  href={`mailto:${email}`}
+                  className="text-xs text-neutral-800 hover:text-black hover:underline underline-offset-2 break-all"
+                >
+                  {email}
+                </a>
+                <button
+                  onClick={handleCopyEmail}
+                  title="Copy email"
+                  className="p-1 text-neutral-400 hover:text-neutral-900 transition-colors cursor-pointer"
+                >
+                  {copiedEmail ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                </button>
+              </div>
+
+              {/* Social Profiles */}
+              <div className="pt-1.5 flex flex-col gap-2">
+                <a
+                  href="https://github.com/clintestrellanes"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex items-center justify-between text-xs text-neutral-700 hover:text-neutral-950 transition-colors"
+                >
+                  <span className="flex items-center gap-2">
+                    <Github className="w-3.5 h-3.5 text-neutral-900 shrink-0" />
+                    <span>GitHub</span>
+                  </span>
+                  <ArrowUpRight className="w-3 h-3 text-neutral-400 group-hover:text-neutral-950 transition-colors" />
+                </a>
+
+                <a
+                  href="https://www.linkedin.com/in/clint-jay-estrellanes-564957282/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex items-center justify-between text-xs text-neutral-700 hover:text-neutral-950 transition-colors"
+                >
+                  <span className="flex items-center gap-2">
+                    <Linkedin className="w-3.5 h-3.5 text-neutral-900 shrink-0" />
+                    <span>LinkedIn</span>
+                  </span>
+                  <ArrowUpRight className="w-3 h-3 text-neutral-400 group-hover:text-neutral-950 transition-colors" />
+                </a>
+
+                <a
+                  href="https://www.facebook.com/clintjay.estrellanes.7/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex items-center justify-between text-xs text-neutral-700 hover:text-neutral-950 transition-colors"
+                >
+                  <span className="flex items-center gap-2">
+                    <Facebook className="w-3.5 h-3.5 text-neutral-900 shrink-0" />
+                    <span>Facebook</span>
+                  </span>
+                  <ArrowUpRight className="w-3 h-3 text-neutral-400 group-hover:text-neutral-950 transition-colors" />
+                </a>
               </div>
             </div>
           </div>
 
-          {/* Right Column: Floating Logos Tech Stack */}
-          <div className="lg:col-span-5 lg:pl-6 flex flex-col">
+          {/* Right Column: Enlarged Floating Logos Tech Stack */}
+          <div className="lg:col-span-5 lg:pl-4 flex flex-col">
             <div className="flex items-baseline justify-between mb-4">
-              <h3 className="text-xs font-bold text-neutral-950 lowercase tracking-tight">
+              <h3 className="text-xs sm:text-sm font-bold text-neutral-950 lowercase tracking-tight">
                 tech stack &amp; tools
               </h3>
               <span className="text-[10px] font-mono text-neutral-400">
@@ -195,18 +259,18 @@ export const AboutTechSection: React.FC<AboutTechSectionProps> = ({
               </span>
             </div>
 
-            <div className="w-full relative h-[300px] sm:h-[360px] lg:h-[440px] flex items-center justify-center bg-transparent overflow-hidden">
+            <div className="w-full relative h-[340px] sm:h-[440px] lg:h-[500px] flex items-center justify-center bg-transparent overflow-hidden">
               <InfiniteSpiral
                 items={spiralItems}
                 speed={0.45}
                 direction="up"
                 animationMode="all"
-                radius={140}
-                cardWidth={56}
-                cardHeight={56}
-                verticalSpacing={48}
+                radius={isCompact ? 130 : 168}
+                cardWidth={isCompact ? 60 : 74}
+                cardHeight={isCompact ? 60 : 74}
+                verticalSpacing={isCompact ? 48 : 60}
                 cardsPerTurn={6}
-                perspective={850}
+                perspective={1000}
                 pauseOnHover={true}
                 className="h-full w-full"
               />
@@ -285,83 +349,6 @@ export const AboutTechSection: React.FC<AboutTechSectionProps> = ({
               </div>
             );
           })}
-        </div>
-
-        {/* ROW 3: Direct Contact & Social Links + Quote */}
-        <div className="grid grid-cols-1 sm:grid-cols-12 gap-8 lg:gap-14 items-start mt-14 sm:mt-16">
-          {/* Contact & Social Links */}
-          <div className="sm:col-span-5 lg:col-span-4 space-y-3">
-            <span className="block text-xs font-bold text-neutral-950 lowercase tracking-tight">
-              contact &amp; profiles
-            </span>
-
-            {/* Email Address */}
-            <div className="flex items-center gap-2">
-              <Mail className="w-3.5 h-3.5 text-neutral-900 shrink-0" />
-              <a
-                href={`mailto:${email}`}
-                className="text-xs text-neutral-800 hover:text-black hover:underline underline-offset-2 break-all"
-              >
-                {email}
-              </a>
-              <button
-                onClick={handleCopyEmail}
-                title="Copy email"
-                className="p-1 text-neutral-400 hover:text-neutral-900 transition-colors cursor-pointer"
-              >
-                {copiedEmail ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
-              </button>
-            </div>
-
-            {/* Social Profiles */}
-            <div className="pt-2 flex flex-col gap-2">
-              <a
-                href="https://github.com/clintestrellanes"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group inline-flex items-center justify-between text-xs text-neutral-700 hover:text-neutral-950 transition-colors"
-              >
-                <span className="flex items-center gap-2">
-                  <Github className="w-3.5 h-3.5 text-neutral-900 shrink-0" />
-                  <span>GitHub</span>
-                </span>
-                <ArrowUpRight className="w-3 h-3 text-neutral-400 group-hover:text-neutral-950 transition-colors" />
-              </a>
-
-              <a
-                href="https://www.linkedin.com/in/clint-jay-estrellanes-564957282/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group inline-flex items-center justify-between text-xs text-neutral-700 hover:text-neutral-950 transition-colors"
-              >
-                <span className="flex items-center gap-2">
-                  <Linkedin className="w-3.5 h-3.5 text-neutral-900 shrink-0" />
-                  <span>LinkedIn</span>
-                </span>
-                <ArrowUpRight className="w-3 h-3 text-neutral-400 group-hover:text-neutral-950 transition-colors" />
-              </a>
-
-              <a
-                href="https://www.facebook.com/clintjay.estrellanes.7/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group inline-flex items-center justify-between text-xs text-neutral-700 hover:text-neutral-950 transition-colors"
-              >
-                <span className="flex items-center gap-2">
-                  <Facebook className="w-3.5 h-3.5 text-neutral-900 shrink-0" />
-                  <span>Facebook</span>
-                </span>
-                <ArrowUpRight className="w-3 h-3 text-neutral-400 group-hover:text-neutral-950 transition-colors" />
-              </a>
-            </div>
-          </div>
-
-          {/* Quote Block */}
-          <div className="sm:col-span-7 lg:col-span-8">
-            <blockquote className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-neutral-950 leading-tight font-display max-w-2xl">
-              “Clarity, reliable data, and steady execution matter far more than unnecessary complexity.”
-            </blockquote>
-          </div>
         </div>
       </div>
     </section>

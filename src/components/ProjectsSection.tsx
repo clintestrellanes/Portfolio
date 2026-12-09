@@ -60,9 +60,25 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
     });
   }, [selectedCategory, selectedTechFilter]);
 
+  const renderProjectTitle = (title: string) => {
+    const separator = ' — ';
+    if (!title.includes(separator)) {
+      return <span>{title}</span>;
+    }
+    const [primary, ...rest] = title.split(separator);
+    const secondary = rest.join(separator);
+    return (
+      <>
+        <span>{primary}</span>
+        <span className="font-normal text-neutral-400"> — {secondary}</span>
+      </>
+    );
+  };
+
   const renderProjectSpread = (project: Project, idx: number) => {
     const isReversed = idx % 2 === 1;
     const isOnHold = project.tags.some((t) => t.toLowerCase() === 'on hold');
+    const showSoloTag = Boolean(project.isSolo && project.category !== 'Solo Project');
     const displayTags = project.tags.filter((t) => t.toLowerCase() !== 'on hold');
 
     return (
@@ -88,45 +104,53 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
           />
         </div>
 
-        {/* Minimal Editorial Info Column (Right on even rows, Left on odd rows) */}
+        {/* Structured Editorial Info Column (Right on even rows, Left on odd rows) */}
         <div className={`lg:col-span-6 flex flex-col ${isReversed ? 'lg:order-1' : 'lg:order-2'}`}>
-          {/* Subtle Eyebrow Metadata */}
-          <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-neutral-500">
-            <span className="text-neutral-900 font-semibold">{project.category}</span>
+          {/* Tier 1: Tracked Monospace Index & Metadata Eyebrow */}
+          <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-400">
+            <span className="text-neutral-300 select-none">
+              {String(idx + 1).padStart(2, '0')}
+            </span>
+            <span className="text-neutral-300" aria-hidden="true">/</span>
+            <span className="text-neutral-700 font-medium">{project.category}</span>
             <span className="text-neutral-300" aria-hidden="true">·</span>
-            <span className="font-mono text-neutral-500">{project.year}</span>
-            {project.isSolo && (
+            <span>{project.year}</span>
+            {showSoloTag && (
               <>
                 <span className="text-neutral-300" aria-hidden="true">·</span>
-                <span className="text-neutral-600">Solo Project</span>
+                <span>Solo</span>
               </>
             )}
             {isOnHold && (
               <>
                 <span className="text-neutral-300" aria-hidden="true">·</span>
-                <span className="text-amber-700">On Hold</span>
+                <span className="text-amber-700 font-medium">On Hold</span>
               </>
             )}
           </div>
 
-          {/* Title */}
-          <h3 className="mt-2.5 text-2xl sm:text-3xl lg:text-[32px] font-bold text-neutral-950 tracking-tight font-display leading-[1.14]">
-            {project.title}
+          {/* Tier 2: Commanding Display Title with Primary/Descriptor Contrast */}
+          <h3 className="mt-3 text-2xl sm:text-[28px] lg:text-[32px] font-bold text-neutral-950 tracking-tight font-display leading-[1.15] text-balance">
+            {renderProjectTitle(project.title)}
           </h3>
 
-          {/* Direct Site / Repo Links right below Title */}
+          {/* Direct Site & Repo Links beneath Title */}
           {(project.liveUrl || project.githubUrl) && (
-            <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5">
+            <div className="mt-3 flex flex-wrap items-center gap-3.5">
               {project.liveUrl && (
                 <a
                   href={project.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-1 text-xs sm:text-[13px] font-mono text-neutral-600 hover:text-neutral-950 underline underline-offset-4 decoration-neutral-300 hover:decoration-neutral-900 transition-colors"
+                  className="group inline-flex items-center gap-1 text-xs sm:text-[13px] font-medium text-neutral-900 border-b border-neutral-300 hover:border-neutral-950 pb-0.5 transition-colors"
                 >
                   <span>{getDisplayUrl(project.liveUrl)}</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 text-neutral-400 group-hover:text-neutral-950 transition-colors" />
+                  <ArrowUpRight className="w-3.5 h-3.5 text-neutral-400 group-hover:text-neutral-950 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
                 </a>
+              )}
+
+              {project.liveUrl && project.githubUrl && (
+                <span className="h-3.5 w-px bg-neutral-200" aria-hidden="true" />
               )}
 
               {project.githubUrl && (
@@ -134,38 +158,48 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                   href={project.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-1 text-xs sm:text-[13px] font-mono text-neutral-500 hover:text-neutral-950 transition-colors"
+                  className="group inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-medium text-neutral-600 hover:text-neutral-950 border-b border-transparent hover:border-neutral-950 pb-0.5 transition-colors"
                 >
                   <Github className="w-3.5 h-3.5" />
-                  <span>GitHub</span>
-                  <ArrowUpRight className="w-3 h-3 text-neutral-400 group-hover:text-neutral-950 transition-colors" />
+                  <span>Source</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 text-neutral-400 group-hover:text-neutral-950 transition-colors" />
                 </a>
               )}
             </div>
           )}
 
-          {/* Short Description */}
-          <p className="mt-4 text-sm sm:text-[15px] leading-relaxed text-neutral-600 max-w-xl">
+          {/* Tier 3: Optimal-Measure Editorial Description */}
+          <p className="mt-4 sm:mt-5 text-sm sm:text-[15px] leading-[1.7] text-neutral-600 max-w-[54ch]">
             {project.shortDescription}
           </p>
 
-          {/* Minimal Role & Stack (No Background) */}
-          <div className="mt-6 pt-5 border-t border-neutral-200/80">
-            <span className="block text-[11px] font-mono uppercase tracking-wider text-neutral-400">
-              Role &amp; Stack
-            </span>
-            <p className="mt-1.5 text-sm sm:text-[15px] font-semibold text-neutral-950 tracking-tight font-display">
-              {project.role}
-            </p>
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {displayTags.map((tag) => (
-                <span
-                  key={tag}
-                  className="text-[11px] font-mono text-neutral-600 bg-neutral-200/50 px-2.5 py-0.5 rounded-full"
-                >
-                  {tag}
-                </span>
-              ))}
+          {/* Tier 4: Minimal 2-Row Architectural Role & Stack Ledger (No Background) */}
+          <div className="mt-7 border-t border-neutral-200/90 text-xs">
+            <div className="py-3.5 grid grid-cols-[68px_1fr] sm:grid-cols-[84px_1fr] gap-4 items-baseline">
+              <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-400">
+                Role
+              </span>
+              <span className="text-xs sm:text-sm font-semibold text-neutral-950 tracking-tight">
+                {project.role}
+              </span>
+            </div>
+
+            <div className="pt-3.5 border-t border-neutral-200/70 grid grid-cols-[68px_1fr] sm:grid-cols-[84px_1fr] gap-4 items-baseline">
+              <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-400">
+                Stack
+              </span>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-[13px] text-neutral-600 leading-relaxed">
+                {displayTags.map((tag, tagIdx) => (
+                  <React.Fragment key={tag}>
+                    <span>{tag}</span>
+                    {tagIdx < displayTags.length - 1 && (
+                      <span className="text-neutral-300 select-none" aria-hidden="true">
+                        ·
+                      </span>
+                    )}
+                  </React.Fragment>
+                ))}
+              </div>
             </div>
           </div>
         </div>
