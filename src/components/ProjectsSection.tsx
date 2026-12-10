@@ -1,14 +1,7 @@
 import React, { useState, useMemo } from 'react';
-import { motion } from 'motion/react';
 import { Project, PROJECTS_DATA } from '../data/projectsData';
 import { ProjectIframePreview } from './ProjectIframePreview';
-import { ArrowUpRight, Github, Sparkles, X } from 'lucide-react';
-import { TechItem } from './TechLogos';
-
-interface ProjectsSectionProps {
-  selectedTechFilter?: TechItem | null;
-  onClearTechFilter?: () => void;
-}
+import { ArrowUpRight, Github } from 'lucide-react';
 
 const getDisplayUrl = (url: string): string => {
   try {
@@ -21,27 +14,14 @@ const getDisplayUrl = (url: string): string => {
   }
 };
 
-export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
-  selectedTechFilter,
-  onClearTechFilter,
-}) => {
+export const ProjectsSection: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [hoveredProjectId, setHoveredProjectId] = useState<string | null>(null);
 
   const categories = ['All', 'Live Sites', 'Solo Projects', 'Web App', 'AI / Data'];
 
   const filteredProjects = useMemo(() => {
     return PROJECTS_DATA.filter((project) => {
-      if (selectedTechFilter) {
-        const matchesTech =
-          (project.techStack as string[]).includes(selectedTechFilter.id) ||
-          project.tags.some(
-            (t) =>
-              t.toLowerCase().includes(selectedTechFilter.id.toLowerCase()) ||
-              t.toLowerCase().includes(selectedTechFilter.name.toLowerCase())
-          );
-        if (!matchesTech) return false;
-      }
-
       if (selectedCategory !== 'All') {
         if (selectedCategory === 'Live Sites') {
           if (!project.liveUrl) return false;
@@ -58,7 +38,15 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
 
       return true;
     });
-  }, [selectedCategory, selectedTechFilter]);
+  }, [selectedCategory]);
+
+  const activeHoveredProject = useMemo(
+    () => filteredProjects.find((p) => p.id === hoveredProjectId) ?? null,
+    [filteredProjects, hoveredProjectId]
+  );
+
+  const activeTheme = activeHoveredProject?.theme ?? null;
+  const isDarkTheme = Boolean(activeTheme?.isDark);
 
   const renderProjectTitle = (title: string) => {
     const separator = ' — ';
@@ -70,7 +58,13 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
     return (
       <>
         <span>{primary}</span>
-        <span className="font-normal text-neutral-400"> — {secondary}</span>
+        <span
+          className={`font-normal transition-colors duration-500 ${
+            isDarkTheme ? 'text-white/65' : 'text-neutral-500'
+          }`}
+        >
+          {' '}— {secondary}
+        </span>
       </>
     );
   };
@@ -80,57 +74,136 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
     const isOnHold = project.tags.some((t) => t.toLowerCase() === 'on hold');
     const showSoloTag = Boolean(project.isSolo && project.category !== 'Solo Project');
     const displayTags = project.tags.filter((t) => t.toLowerCase() !== 'on hold');
+    const isThisHovered = activeHoveredProject?.id === project.id;
+    const isDimmed = Boolean(activeHoveredProject && !isThisHovered);
 
     return (
-      <motion.article
+      <article
         key={project.id}
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{
-          duration: 0.5,
-          ease: [0.16, 1, 0.3, 1],
+        onPointerEnter={(e) => {
+          if (e.pointerType === 'mouse') {
+            setHoveredProjectId(project.id);
+          }
         }}
-        className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-14 xl:gap-16 items-center"
+        onPointerLeave={(e) => {
+          if (e.pointerType === 'mouse') {
+            setHoveredProjectId((current) => (current === project.id ? null : current));
+          }
+        }}
+        className={`relative grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-14 xl:gap-16 items-center py-6 sm:py-8 transition-opacity duration-500 ${
+          isDimmed ? 'opacity-40' : 'opacity-100'
+        }`}
       >
+        {/* Localized Atmospheric Aura behind the Hovered Frame */}
+        <div
+          aria-hidden="true"
+          style={{
+            background: `radial-gradient(ellipse 72% 82% at ${isReversed ? '72%' : '28%'} 50%, ${project.theme.glow}, transparent 85%)`,
+          }}
+          className={`pointer-events-none absolute -inset-x-4 sm:-inset-x-6 -inset-y-2 sm:-inset-y-4 rounded-3xl sm:rounded-[32px] overflow-hidden transition-opacity duration-700 ease-out ${
+            isThisHovered ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+
         {/* Visual / Frame Column (Left on even rows, Right on odd rows) */}
-        <div className={`lg:col-span-6 w-full ${isReversed ? 'lg:order-2' : 'lg:order-1'}`}>
+        <div
+          className={`relative z-10 lg:col-span-6 w-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            isReversed ? 'lg:order-2' : 'lg:order-1'
+          } ${isThisHovered ? '-translate-y-1' : 'translate-y-0'}`}
+        >
           <ProjectIframePreview
             liveUrl={project.liveUrl}
             embeddable={project.embeddable}
             fallbackImage={project.fallbackImage}
             videoUrl={project.videoUrl}
             title={project.title}
+            isDarkSurface={isDarkTheme}
           />
         </div>
 
         {/* Structured Editorial Info Column (Right on even rows, Left on odd rows) */}
-        <div className={`lg:col-span-6 flex flex-col ${isReversed ? 'lg:order-1' : 'lg:order-2'}`}>
+        <div
+          className={`relative z-10 lg:col-span-6 flex flex-col ${
+            isReversed ? 'lg:order-1' : 'lg:order-2'
+          }`}
+        >
           {/* Tier 1: Tracked Monospace Index & Metadata Eyebrow */}
-          <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-400">
-            <span className="text-neutral-300 select-none">
+          <div
+            className={`flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-[0.14em] transition-colors duration-500 ${
+              isDarkTheme ? 'text-white/75' : 'text-neutral-600'
+            }`}
+          >
+            <span
+              className={`font-semibold select-none transition-colors duration-500 ${
+                isDarkTheme ? 'text-white/65' : 'text-neutral-500'
+              }`}
+            >
               {String(idx + 1).padStart(2, '0')}
             </span>
-            <span className="text-neutral-300" aria-hidden="true">/</span>
-            <span className="text-neutral-700 font-medium">{project.category}</span>
-            <span className="text-neutral-300" aria-hidden="true">·</span>
+            <span
+              className={`transition-colors duration-500 ${
+                isDarkTheme ? 'text-white/45' : 'text-neutral-400'
+              }`}
+              aria-hidden="true"
+            >
+              /
+            </span>
+            <span
+              className={`font-semibold transition-colors duration-500 ${
+                isDarkTheme ? 'text-white' : 'text-neutral-900'
+              }`}
+            >
+              {project.category}
+            </span>
+            <span
+              className={`transition-colors duration-500 ${
+                isDarkTheme ? 'text-white/45' : 'text-neutral-400'
+              }`}
+              aria-hidden="true"
+            >
+              ·
+            </span>
             <span>{project.year}</span>
             {showSoloTag && (
               <>
-                <span className="text-neutral-300" aria-hidden="true">·</span>
+                <span
+                  className={`transition-colors duration-500 ${
+                    isDarkTheme ? 'text-white/45' : 'text-neutral-400'
+                  }`}
+                  aria-hidden="true"
+                >
+                  ·
+                </span>
                 <span>Solo</span>
               </>
             )}
             {isOnHold && (
               <>
-                <span className="text-neutral-300" aria-hidden="true">·</span>
-                <span className="text-amber-700 font-medium">On Hold</span>
+                <span
+                  className={`transition-colors duration-500 ${
+                    isDarkTheme ? 'text-white/45' : 'text-neutral-400'
+                  }`}
+                  aria-hidden="true"
+                >
+                  ·
+                </span>
+                <span
+                  className={`font-semibold transition-colors duration-500 ${
+                    isDarkTheme ? 'text-amber-300' : 'text-amber-700'
+                  }`}
+                >
+                  On Hold
+                </span>
               </>
             )}
           </div>
 
           {/* Tier 2: Commanding Display Title with Primary/Descriptor Contrast */}
-          <h3 className="mt-3 text-2xl sm:text-[28px] lg:text-[32px] font-bold text-neutral-950 tracking-tight font-display leading-[1.15] text-balance">
+          <h3
+            className={`mt-3 text-2xl sm:text-[28px] lg:text-[32px] font-bold tracking-tight font-display leading-[1.15] text-balance transition-colors duration-500 ${
+              isDarkTheme ? 'text-white' : 'text-neutral-950'
+            }`}
+          >
             {renderProjectTitle(project.title)}
           </h3>
 
@@ -142,15 +215,30 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                   href={project.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-1 text-xs sm:text-[13px] font-medium text-neutral-900 border-b border-neutral-300 hover:border-neutral-950 pb-0.5 transition-colors"
+                  className={`group inline-flex items-center gap-1 text-xs sm:text-[13px] font-medium border-b pb-0.5 transition-colors duration-300 ${
+                    isDarkTheme
+                      ? 'text-white border-white/35 hover:border-white'
+                      : 'text-neutral-900 border-neutral-300 hover:border-neutral-950'
+                  }`}
                 >
                   <span>{getDisplayUrl(project.liveUrl)}</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 text-neutral-400 group-hover:text-neutral-950 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                  <ArrowUpRight
+                    className={`w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all ${
+                      isDarkTheme
+                        ? 'text-white/70 group-hover:text-white'
+                        : 'text-neutral-500 group-hover:text-neutral-950'
+                    }`}
+                  />
                 </a>
               )}
 
               {project.liveUrl && project.githubUrl && (
-                <span className="h-3.5 w-px bg-neutral-200" aria-hidden="true" />
+                <span
+                  className={`h-3.5 w-px transition-colors duration-500 ${
+                    isDarkTheme ? 'bg-white/20' : 'bg-neutral-200'
+                  }`}
+                  aria-hidden="true"
+                />
               )}
 
               {project.githubUrl && (
@@ -158,42 +246,85 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                   href={project.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-medium text-neutral-600 hover:text-neutral-950 border-b border-transparent hover:border-neutral-950 pb-0.5 transition-colors"
+                  className={`group inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-medium border-b border-transparent pb-0.5 transition-colors duration-300 ${
+                    isDarkTheme
+                      ? 'text-white/75 hover:text-white hover:border-white'
+                      : 'text-neutral-600 hover:text-neutral-950 hover:border-neutral-950'
+                  }`}
                 >
                   <Github className="w-3.5 h-3.5" />
                   <span>Source</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 text-neutral-400 group-hover:text-neutral-950 transition-colors" />
+                  <ArrowUpRight
+                    className={`w-3.5 h-3.5 transition-colors ${
+                      isDarkTheme
+                        ? 'text-white/50 group-hover:text-white'
+                        : 'text-neutral-400 group-hover:text-neutral-950'
+                    }`}
+                  />
                 </a>
               )}
             </div>
           )}
 
           {/* Tier 3: Optimal-Measure Editorial Description */}
-          <p className="mt-4 sm:mt-5 text-sm sm:text-[15px] leading-[1.7] text-neutral-600 max-w-[54ch]">
+          <p
+            className={`mt-4 sm:mt-5 text-sm sm:text-[15px] leading-[1.7] max-w-[54ch] transition-colors duration-500 ${
+              isDarkTheme ? 'text-white/75' : 'text-neutral-600'
+            }`}
+          >
             {project.shortDescription}
           </p>
 
           {/* Tier 4: Minimal 2-Row Architectural Role & Stack Ledger (No Background) */}
-          <div className="mt-7 border-t border-neutral-200/90 text-xs">
+          <div
+            className={`mt-7 border-t text-xs transition-colors duration-500 ${
+              isDarkTheme ? 'border-white/18' : 'border-neutral-900/12'
+            }`}
+          >
             <div className="py-3.5 grid grid-cols-[68px_1fr] sm:grid-cols-[84px_1fr] gap-4 items-baseline">
-              <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-400">
+              <span
+                className={`text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.14em] transition-colors duration-500 ${
+                  isDarkTheme ? 'text-white/60' : 'text-neutral-500'
+                }`}
+              >
                 Role
               </span>
-              <span className="text-xs sm:text-sm font-semibold text-neutral-950 tracking-tight">
+              <span
+                className={`text-xs sm:text-sm font-semibold tracking-tight transition-colors duration-500 ${
+                  isDarkTheme ? 'text-white' : 'text-neutral-950'
+                }`}
+              >
                 {project.role}
               </span>
             </div>
 
-            <div className="pt-3.5 border-t border-neutral-200/70 grid grid-cols-[68px_1fr] sm:grid-cols-[84px_1fr] gap-4 items-baseline">
-              <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-400">
+            <div
+              className={`pt-3.5 border-t grid grid-cols-[68px_1fr] sm:grid-cols-[84px_1fr] gap-4 items-baseline transition-colors duration-500 ${
+                isDarkTheme ? 'border-white/15' : 'border-neutral-900/10'
+              }`}
+            >
+              <span
+                className={`text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.14em] transition-colors duration-500 ${
+                  isDarkTheme ? 'text-white/60' : 'text-neutral-500'
+                }`}
+              >
                 Stack
               </span>
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-[13px] text-neutral-600 leading-relaxed">
+              <div
+                className={`flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-[13px] leading-relaxed transition-colors duration-500 ${
+                  isDarkTheme ? 'text-white/80' : 'text-neutral-700'
+                }`}
+              >
                 {displayTags.map((tag, tagIdx) => (
                   <React.Fragment key={tag}>
                     <span>{tag}</span>
                     {tagIdx < displayTags.length - 1 && (
-                      <span className="text-neutral-300 select-none" aria-hidden="true">
+                      <span
+                        className={`select-none transition-colors duration-500 ${
+                          isDarkTheme ? 'text-white/40' : 'text-neutral-400'
+                        }`}
+                        aria-hidden="true"
+                      >
                         ·
                       </span>
                     )}
@@ -203,89 +334,82 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
             </div>
           </div>
         </div>
-      </motion.article>
+      </article>
     );
   };
 
   return (
     <section
       id="projects"
-      className="relative w-full bg-[#FAFAFA] text-[#111111] px-4 sm:px-8 md:px-12 lg:px-16 py-20 sm:py-28 border-t border-neutral-200/70"
+      onPointerLeave={(e) => {
+        if (e.pointerType === 'mouse') {
+          setHoveredProjectId(null);
+        }
+      }}
+      style={{ backgroundColor: activeTheme ? activeTheme.bg : '#FAFAFA' }}
+      className={`relative w-full overflow-x-clip px-4 sm:px-8 md:px-12 lg:px-16 py-20 sm:py-28 border-t transition-[background-color,border-color,color] duration-700 ease-out ${
+        isDarkTheme ? 'text-white border-transparent' : 'text-[#111111] border-neutral-200/70'
+      }`}
     >
-      <div className="max-w-7xl mx-auto">
-        {/* Section Header & Category Pills */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 sm:mb-20">
+      <div className="relative z-10 max-w-7xl mx-auto">
+        {/* Section Header & Pop-Up Category Pills */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-14">
           <div>
-            <h2 className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-neutral-950 font-display">
+            <h2
+              className={`text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight font-display transition-colors duration-500 ${
+                isDarkTheme ? 'text-white' : 'text-neutral-950'
+              }`}
+            >
               Projects.
             </h2>
-            <p className="mt-2.5 text-xs sm:text-sm md:text-base text-neutral-600 max-w-xl">
+            <p
+              className={`mt-2.5 text-xs sm:text-sm md:text-base max-w-xl transition-colors duration-500 ${
+                isDarkTheme ? 'text-white/70' : 'text-neutral-600'
+              }`}
+            >
               Live deployed platforms prioritized first, followed by selected engineering work.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setSelectedCategory(cat)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
-                  selectedCategory === cat
-                    ? 'bg-neutral-950 text-white'
-                    : 'bg-[#F0EFEA]/90 text-neutral-700 hover:bg-neutral-200/80 hover:text-neutral-950'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 pt-2">
+            {categories.map((cat) => {
+              const isSelected = selectedCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    isSelected
+                      ? isDarkTheme
+                        ? 'bg-white text-neutral-950 -translate-y-1.5 scale-[1.03] shadow-[0_10px_24px_-6px_rgba(0,0,0,0.45)]'
+                        : 'bg-neutral-950 text-white -translate-y-1.5 scale-[1.03] shadow-[0_10px_22px_-6px_rgba(17,17,17,0.38)]'
+                      : isDarkTheme
+                        ? 'bg-white/12 text-white/80 translate-y-0 scale-100 hover:-translate-y-1.5 hover:scale-[1.03] hover:bg-white/22 hover:text-white hover:shadow-[0_8px_18px_-6px_rgba(0,0,0,0.35)] active:-translate-y-0.5 active:scale-[0.98]'
+                        : 'bg-[#F0EFEA]/90 text-neutral-700 translate-y-0 scale-100 hover:-translate-y-1.5 hover:scale-[1.03] hover:bg-neutral-200/90 hover:text-neutral-950 hover:shadow-[0_8px_18px_-6px_rgba(17,17,17,0.2)] active:-translate-y-0.5 active:scale-[0.98]'
+                  }`}
+                >
+                  {cat}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Active Tech Stack Filter Banner */}
-        {selectedTechFilter && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mb-12 p-3 sm:p-3.5 px-4 rounded-2xl bg-neutral-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-0"
-          >
-            <div className="flex items-center gap-2.5 text-xs">
-              <Sparkles className="w-4 h-4 text-neutral-300 shrink-0" />
-              <span>
-                Filtered by tech stack:{' '}
-                <strong className="underline underline-offset-4 decoration-neutral-400 font-bold">
-                  {selectedTechFilter.name}
-                </strong>
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={onClearTechFilter}
-              className="flex items-center gap-1 text-xs font-mono text-neutral-300 hover:text-white px-2.5 py-1 rounded-lg bg-neutral-800 hover:bg-neutral-700 transition-colors self-start sm:self-auto cursor-pointer"
-            >
-              <span>Reset filter</span>
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </motion.div>
-        )}
-
-        {/* Seamless Alternating Editorial Project List */}
         {filteredProjects.length === 0 ? (
           <div className="w-full py-20 text-center rounded-2xl bg-[#F0EFEA]/60 px-4">
-            <p className="text-neutral-600 text-sm">No projects found matching the active filters.</p>
+            <p className="text-neutral-600 text-sm">No projects found matching the active filter.</p>
             <button
               type="button"
-              onClick={() => {
-                setSelectedCategory('All');
-                onClearTechFilter?.();
-              }}
+              onClick={() => setSelectedCategory('All')}
               className="mt-4 px-4 py-2 rounded-full bg-neutral-950 text-white text-xs font-semibold cursor-pointer"
             >
               Show All Projects
             </button>
           </div>
         ) : (
-          <div className="space-y-20 sm:space-y-28 lg:space-y-32">
+          <div className="space-y-12 sm:space-y-16 lg:space-y-20">
             {filteredProjects.map((project, idx) => renderProjectSpread(project, idx))}
           </div>
         )}

@@ -1,3 +1,4 @@
+import quamcPreview from '../assets/images/quamc-preview.png';
 import interNorsuPreview from '../assets/images/internorsu-preview.png';
 import smsPreview from '../assets/images/sms-norsu-preview.png';
 import norsuSurfersPoster from '../assets/images/norsu-surfers-poster.png';
@@ -8,7 +9,12 @@ import smsVideo from '../assets/videos/SMS.mp4';
 import norsuSurfersVideo from '../assets/videos/NorsuSurfers.mp4';
 import nielVideo from '../assets/videos/NIEL.mp4';
 import toothalieVideo from '../assets/videos/Toothalie.mp4';
-import { TechId } from '../components/TechLogos';
+
+export interface ProjectTheme {
+  bg: string;
+  glow: string;
+  isDark: boolean;
+}
 
 export interface Project {
   id: string;
@@ -26,12 +32,39 @@ export interface Project {
   videoUrl?: string;
   githubUrl?: string;
   tags: string[];
-  techStack: TechId[];
   highlights: string[];
   metrics?: string;
+  theme: ProjectTheme;
 }
 
 export const PROJECTS_DATA: Project[] = [
+  {
+    id: 'quamc-evaluation',
+    title: 'QUAMC — Faculty Evaluation Platform',
+    subtitle: 'University-wide anonymous faculty evaluation & reporting platform for NORSU',
+    category: 'Web App',
+    role: 'Lead & Full Stack Developer',
+    year: '2026',
+    shortDescription:
+      'University-wide faculty evaluation platform built for NORSU, integrating with the existing student portal so students evaluate their instructors before viewing grades. Features strictly anonymous submission storage, Google OAuth sign-in, role-based dashboards, time-locked faculty analytics, and automated printable reports.',
+    fullDescription:
+      'Lead proponent and full-stack developer for NORSU\'s Student Management System Enabled Evaluation of Teaching Effectiveness (QUAMC SET Subsystem). Engineered with React 19, TypeScript, Tailwind CSS v4, TanStack Query, and a Symfony 8.1 / PHP 8.4 Doctrine API. Implements an in-memory grade gatekeeper middleware via a zero-touch SMS gateway, schema-level zero-traceability student anonymity with UUID v4 blind tokens, offline manual intake and officer reconciliation workflows, @norsu.edu.ph Google OAuth 2.0 SSO, statutory CMO No. 19 weighted scoring, time-locked faculty portals, and purpose-driven print-ready Annex C (IFER) reports.',
+    liveUrl: 'https://quamc.norsu.online/login',
+    embeddable: false,
+    fallbackImage: quamcPreview,
+    tags: ['React', 'TypeScript', 'Symfony', 'TanStack Query', 'Tailwind CSS', 'MySQL'],
+    highlights: [
+      'Zero-touch SMS API gateway with in-memory grade gatekeeping and schema-level anonymous evaluation storage.',
+      'Multi-role web portal with @norsu.edu.ph Google OAuth SSO, offline intake reconciliation, and time-locked faculty views.',
+      'Statutory CHED CMO No. 19 weighted scoring engine with print-ready Annex C (IFER) report generation.',
+    ],
+    metrics: 'Live University Evaluation Platform • CHED CMO No. 19, s. 2025',
+    theme: {
+      bg: '#E8F0FC',
+      glow: 'rgba(194, 145, 44, 0.22)',
+      isDark: false,
+    },
+  },
   {
     id: 'internorsu',
     title: 'interNORSU — Internship & OJT Tracker',
@@ -47,13 +80,17 @@ export const PROJECTS_DATA: Project[] = [
     embeddable: false,
     fallbackImage: interNorsuPreview,
     tags: ['React', 'TypeScript', 'Laravel', 'TanStack Query', 'Tailwind CSS', 'QR Attendance'],
-    techStack: ['react', 'typescript', 'mysql', 'git', 'github'],
     highlights: [
       'QR time-in/out scanning and multi-role workflows serving interns, host companies, advisors, and admins.',
       'Student DTR PDF/DOCX export pipelines with live preview and bulk missing-log attendance imports.',
       'Decoupled React 19 + TypeScript SPA frontend paired with a Laravel 12 REST API and schedule conflict handling.',
     ],
     metrics: 'Live University OJT Platform • Multi-Role QR Attendance',
+    theme: {
+      bg: '#063737',
+      glow: 'rgba(20, 184, 166, 0.28)',
+      isDark: true,
+    },
   },
   {
     id: 'sms-norsu',
@@ -71,13 +108,17 @@ export const PROJECTS_DATA: Project[] = [
     fallbackImage: smsPreview,
     videoUrl: smsVideo,
     tags: ['React', 'TypeScript', 'TanStack Query', 'Tailwind CSS', 'Docker', 'REST API'],
-    techStack: ['react', 'typescript', 'docker', 'git', 'github'],
     highlights: [
       'Modular multi-step student registration funnels engineered for the NORSU MIS & EDP Unit.',
       'Dynamic loadslip viewers with automated client-side PDF and image export pipelines.',
       'Resilient API proxy integrations backed by TypeScript and TanStack Query client caching.',
     ],
     metrics: 'Live University-Wide Student Portal',
+    theme: {
+      bg: '#0D2E6B',
+      glow: 'rgba(59, 130, 246, 0.30)',
+      isDark: true,
+    },
   },
   {
     id: 'norsu-surfers',
@@ -97,13 +138,17 @@ export const PROJECTS_DATA: Project[] = [
     videoUrl: norsuSurfersVideo,
     githubUrl: 'https://github.com/clintestrellanes/Norsu_Surfers',
     tags: ['JavaScript (ES6+)', 'Game Loop', 'CSS3 CRT Shaders', 'AABB Collision', 'HTML5 Audio'],
-    techStack: ['git', 'github'],
     highlights: [
       'Pure vanilla ES6+ game loop with multi-velocity obstacle spawning and real-time AABB collision detection.',
       'Retro CSS3 CRT scanline aesthetics, lane warning indicators, HTML5 audio, and Speed & Immunity power-ups.',
       'Open-source solo project exhibited by invitation at CASICAS 2024 with a collectible campus phrase mechanic.',
     ],
     metrics: 'Open Source • Invited Exhibitor @ CASICAS 2024',
+    theme: {
+      bg: '#0D2B1B',
+      glow: 'rgba(52, 211, 153, 0.28)',
+      isDark: true,
+    },
   },
   {
     id: 'niel-agentic-rag',
@@ -119,13 +164,17 @@ export const PROJECTS_DATA: Project[] = [
     fallbackImage: nielPreview,
     videoUrl: nielVideo,
     tags: ['LangGraph', 'FastAPI', 'FAISS', 'Python', 'React', 'NetworkX'],
-    techStack: ['python', 'fastapi', 'react', 'typescript', 'mysql', 'docker', 'git', 'github'],
     highlights: [
       'Stateful multi-agent LangGraph execution with unified intent routing and hallucination-evaluating critic loops.',
       'Domain-specific FAISS semantic retrieval paired with NetworkX Dijkstra shortest-path campus navigation.',
       'Full-stack FastAPI and React platform with academic schedule synthesis and privacy-guarded MySQL telemetry.',
     ],
     metrics: 'Multi-Agent RAG • FAISS Semantic Search',
+    theme: {
+      bg: '#E5E3DC',
+      glow: 'rgba(148, 178, 206, 0.42)',
+      isDark: false,
+    },
   },
   {
     id: 'toothalie-clinic-suite',
@@ -142,13 +191,17 @@ export const PROJECTS_DATA: Project[] = [
     fallbackImage: toothaliePreview,
     videoUrl: toothalieVideo,
     tags: ['React', 'React Native', 'Symfony', 'WebSockets', 'Firebase', 'MySQL'],
-    techStack: ['react', 'reactnative', 'symfony', 'firebase', 'mysql', 'docker', 'git', 'github'],
     highlights: [
       'Cross-platform clinic operations spanning a React web management suite and React Native mobile clients.',
       'Real-time appointment booking, live doctor queue streaming over WebSockets, and digital dental charting.',
       'Symfony REST API backend integrated with Firebase Cloud Messaging push alerts and automated SMS reminders.',
     ],
     metrics: 'Cross-Platform Web & Mobile • Real-time Sync',
+    theme: {
+      bg: '#E1ECFF',
+      glow: 'rgba(59, 130, 246, 0.22)',
+      isDark: false,
+    },
   },
   {
     id: 'taskbuddy-marketplace',
@@ -162,13 +215,17 @@ export const PROJECTS_DATA: Project[] = [
     fullDescription:
       'Served as CEO and Lead Developer, conceiving the product vision, technical architecture, and business execution to address payment ghosting and informal gig fraud affecting university students. Led full-stack engineering with Python/FastAPI and React, establishing a protected campus micro-economy with milestone escrow holds, role-based access control (RBAC), and verified student profiles. Selected into the Top 25 Regional Finalists out of 146 competing entries from 23 universities at the DICT Philippine Startup Challenge 9 (Central Visayas) and 2025 Visayas Startup Awards Finalist.',
     fallbackImage: taskbuddyPoster,
-    tags: ['DICT PSC 9 Finalist', 'FastAPI', 'React', 'Tailwind CSS', 'MySQL', 'JWT Auth', 'On Hold'],
-    techStack: ['python', 'fastapi', 'react', 'typescript', 'mysql', 'git', 'github'],
+    tags: ['FastAPI', 'React', 'Tailwind CSS', 'MySQL', 'JWT Auth', 'On Hold'],
     highlights: [
       'Built to eliminate student gig scams and payment ghosting through milestone escrow protection.',
       'Full-stack Python/FastAPI and React architecture with RBAC, JWT auth, and verified student profiles.',
       'Top 25 Regional Finalist out of 146 entries (23 universities) at DICT PSC 9 and 2025 Visayas Startup Awards Finalist.',
     ],
     metrics: 'Top 25 of 146 in DICT PSC 9 (Region VII)',
+    theme: {
+      bg: '#12245C',
+      glow: 'rgba(20, 184, 166, 0.30)',
+      isDark: true,
+    },
   },
 ];

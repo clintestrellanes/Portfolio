@@ -1,15 +1,10 @@
 import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { InfiniteSpiral } from './InfiniteSpiral';
-import { TechItem, TECH_ITEMS, TechLogo, TechId } from './TechLogos';
+import { TECH_ITEMS, LANGUAGE_ITEMS, TechLogo } from './TechLogos';
 import { Mail, ArrowUpRight, ArrowDownRight, Copy, Check, Github, Linkedin, Facebook } from 'lucide-react';
 
 import me from '../assets/me.jpg';
-
-interface AboutTechSectionProps {
-  onSelectTechForFilter?: (tech: TechItem) => void;
-  selectedTechId?: string | null;
-}
 
 interface TimelineEntry {
   period: string;
@@ -59,46 +54,14 @@ const EXPERIENCE_ITEMS: TimelineEntry[] = [
     detail: 'Full-stack development (Symfony & React)',
   },
   {
-    period: '2026',
+    period: '2025 -\n2026',
     title: 'Cyber Defense Competitor',
-    org: 'Army CDX TRON & DICT HackForGov',
+    org: 'Army CDX TRON (2025) & DICT Hack4Gov (2026)',
     detail: 'Blue-team analysis & CTF challenges',
   },
 ];
 
-const getTechSvgDataUri = (id: TechId): string => {
-  switch (id) {
-    case 'typescript':
-      return 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="3" fill="%233178C6"/><path d="M12.5 12.875V11.25H4.5V12.875H7.375V19.5H9.625V12.875H12.5ZM13.875 17.5C14.375 18.25 15.25 18.75 16.375 18.75C17.625 18.75 18.5 18.125 18.5 17.125C18.5 14.75 14.125 15.25 14.125 12.375C14.125 10.75 15.375 9.75 17.125 9.75C18.25 9.75 19.125 10.125 19.75 10.875L18.375 12.125C18 11.625 17.5 11.375 16.875 11.375C16 11.375 15.5 11.75 15.5 12.375C15.5 14.625 19.875 14.125 19.875 17C19.875 18.875 18.375 20.375 16.25 20.375C14.875 20.375 13.625 19.625 13 18.625L13.875 17.5Z" fill="white"/></svg>';
-    case 'python':
-      return 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M11.9 2C8.4 2 8.6 3.5 8.6 3.5v1.6h3.4v.5H5.2S2 5.3 2 8.8c0 3.5 2.8 3.4 2.8 3.4h1.6V9.8c0-2.6 2.1-2.5 2.1-2.5h3.5s3.2.1 3.2-3.2c0-2.1-3.3-2.1-3.3-2.1zm-2 1.1c.5 0 .9.4.9.9s-.4.9-.9.9c-.5 0-.9-.4-.9-.9s.4-.9.9-.9z" fill="%233776AB"/><path d="M12.1 22c3.5 0 3.3-1.5 3.3-1.5v-1.6h-3.4v-.5h6.8s3.2.4 3.2-3.2c0-3.5-2.8-3.4-2.8-3.4h-1.6v2.4c0 2.6-2.1 2.5-2.1 2.5h-3.5s-3.2-.1-3.2 3.2c0 2.1 3.3 2.1 3.3 2.1zm2-1.1c-.5 0-.9-.4-.9-.9s.4-.9.9-.9.9.4.9.9-.4.9-.9.9z" fill="%23FFD438"/></svg>';
-    case 'fastapi':
-      return 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="%23009688"/><path d="M12.8 5L7 13.5H12L11.2 19L17 10.5H12L12.8 5Z" fill="white"/></svg>';
-    case 'react':
-      return 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="-11.5 -10.23 23 20.46"><circle cx="0" cy="0" r="2.05" fill="%23087EA4"/><g stroke="%23087EA4" stroke-width="1" fill="none"><ellipse rx="11" ry="4.2"/><ellipse rx="11" ry="4.2" transform="rotate(60)"/><ellipse rx="11" ry="4.2" transform="rotate(120)"/></g></svg>';
-    case 'reactnative':
-      return 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect x="4.5" y="1.5" width="15" height="21" rx="3" fill="%230F172A" stroke="%2361DAFB" stroke-width="1.5"/><line x1="10" y1="3.8" x2="14" y2="3.8" stroke="%2361DAFB" stroke-width="1" stroke-linecap="round" opacity="0.85"/><circle cx="12" cy="11.8" r="1.15" fill="%2361DAFB"/><g stroke="%2361DAFB" stroke-width="0.85" fill="none"><ellipse cx="12" cy="11.8" rx="4.5" ry="1.7"/><ellipse cx="12" cy="11.8" rx="4.5" ry="1.7" transform="rotate(60 12 11.8)"/><ellipse cx="12" cy="11.8" rx="4.5" ry="1.7" transform="rotate(120 12 11.8)"/></g><line x1="9.5" y1="19.8" x2="14.5" y2="19.8" stroke="%2361DAFB" stroke-width="1.2" stroke-linecap="round" opacity="0.85"/></svg>';
-    case 'symfony':
-      return 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="%23000000"/><path d="M14.6 8.5C13.8 7.8 12.5 7.6 11.3 7.9C9.4 8.4 8.2 10 8.4 11.7C8.6 13.3 9.9 14.3 11.5 14.6L12.3 14.8C13.4 15 14 15.6 13.9 16.4C13.8 17.3 12.8 17.8 11.6 17.6C10.5 17.4 9.7 16.7 9.4 15.9L7.8 16.6C8.3 18.2 9.7 19.3 11.4 19.5C13.6 19.8 15.3 18.6 15.5 16.6C15.7 14.7 14.5 13.7 12.8 13.4L12 13.2C11.1 13 10.3 12.6 10.2 11.8C10.1 11.1 10.7 10.4 11.7 10.2C12.6 10 13.3 10.3 13.8 10.8L14.6 8.5Z" fill="white"/></svg>';
-    case 'mysql':
-      return 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19.5 4.5C19.5 3.1 16.1 2 12 2S4.5 3.1 4.5 4.5V7C4.5 8.4 7.9 9.5 12 9.5s7.5-1.1 7.5-2.5V4.5z" fill="%2300758F"/><path d="M19.5 9.5C19.5 10.9 16.1 12 12 12s-7.5-1.1-7.5-2.5V12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5V9.5z" fill="%23005A6F"/><path d="M19.5 14.5c0 1.4-3.4 2.5-7.5 2.5s-7.5-1.1-7.5-2.5V17c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-2.5z" fill="%23F29111"/></svg>';
-    case 'firebase':
-      return 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4.5 17.5L6.8 3.5l3.2 6.1L4.5 17.5zm15 0L17.2 9.6l-2.7-5.1-3 5.6 5.8 7.4h2.2z" fill="%23FFA000"/><path d="M4.5 17.5l7 4 5.8-4-5.8-11.2-7 11.2z" fill="%23FFCA28"/></svg>';
-    case 'docker':
-      return 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2.5 13.5c0 4 3 7 9 7 7 0 10-4.5 10-8-1 0-2 .5-3 .5-1.5 0-2.5-1.2-2.5-1.2s-1.5 1.7-4 1.7c-4 0-5.5-.5-9.5 0z" fill="%232496ED"/><rect x="5.5" y="10.5" width="2" height="2" rx="0.3" fill="%232496ED"/><rect x="8" y="10.5" width="2" height="2" rx="0.3" fill="%232496ED"/><rect x="10.5" y="10.5" width="2" height="2" rx="0.3" fill="%232496ED"/><rect x="8" y="8" width="2" height="2" rx="0.3" fill="%232496ED"/><rect x="10.5" y="8" width="2" height="2" rx="0.3" fill="%232496ED"/><rect x="13" y="10.5" width="2" height="2" rx="0.3" fill="%232496ED"/></svg>';
-    case 'git':
-      return 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21.6 11L13 2.4a1.8 1.8 0 0 0-2.6 0L8.6 4.2l2.3 2.3c.5-.2 1.1 0 1.5.4.6.6.6 1.6 0 2.2-.4.4-1 .5-1.5.4L8.6 11.8v4.2c.3.2.6.4.8.8.5.8.2 2-.7 2.5s-2-.2-2.5-1.1c-.5-.9-.2-2 .7-2.5.3-.2.7-.3 1.1-.2v-4.2c-.4.1-.8 0-1.1-.2-.9-.5-1.2-1.6-.7-2.5.3-.5.8-.8 1.3-.9L5.2 5.7 1.4 9.5a1.8 1.8 0 0 0 0 2.6L10 20.7a1.8 1.8 0 0 0 2.6 0l9-8.8a1.8 1.8 0 0 0 0-2.6" fill="%23F05032"/></svg>';
-    case 'github':
-      return 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.5 2 2 6.5 2 12c0 4.4 2.8 8.2 6.8 9.5.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.4-3.4-1.4-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.5-1.1-4.5-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5.2 0c2-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.5 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5 4-1.3 6.8-5.1 6.8-9.5 0-5.5-4.5-10-10-10z" fill="%23181717"/></svg>';
-    default:
-      return 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="%23262626"/></svg>';
-  }
-};
-
-export const AboutTechSection: React.FC<AboutTechSectionProps> = ({
-  onSelectTechForFilter,
-  selectedTechId,
-}) => {
+export const AboutTechSection: React.FC = () => {
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<'education' | 'experience' | null>(null);
   const [isCompact, setIsCompact] = useState(() =>
@@ -130,11 +93,13 @@ export const AboutTechSection: React.FC<AboutTechSectionProps> = ({
       label: tech.name,
       category: tech.category,
       alt: `${tech.name} logo`,
-      src: getTechSvgDataUri(tech.id),
-      icon: <TechLogo id={tech.id} size={isCompact ? 38 : 46} />,
-      onClick: () => onSelectTechForFilter?.(tech),
+      icon: (
+        <span title={tech.name} className="inline-flex items-center justify-center">
+          <TechLogo id={tech.id} size={isCompact ? 38 : 46} />
+        </span>
+      ),
     }));
-  }, [onSelectTechForFilter, isCompact]);
+  }, [isCompact]);
 
   const dropdownTabs: Array<{
     id: 'education' | 'experience';
@@ -170,12 +135,18 @@ export const AboutTechSection: React.FC<AboutTechSectionProps> = ({
               </div>
 
               {/* Bio Paragraphs */}
-              <div className="sm:col-span-7 space-y-4 text-sm sm:text-[15px] leading-relaxed text-neutral-700">
+              <div className="sm:col-span-7 space-y-3.5 text-sm sm:text-[15px] leading-relaxed text-neutral-700">
                 <p>
-                  I&apos;m <strong className="font-bold text-neutral-950">Clint Jay Estrellanes</strong>, a Developer and Tech Enthusiast. I enjoy creating ideas into reality. I explore, build, and utilize new technology to build systems effectively and efficiently.
+                  I&apos;m <strong className="font-bold text-neutral-950">Clint Jay Estrellanes</strong>, a Developer and a Tech Enthusiast. I transform ideas to reality. I explore, build, and utilize new technology to create systems effectively and efficiently.
                 </p>
                 <p>
-                  I like to be surrounded by brilliant minds with the same goals as me. I&apos;ve led teams, worked with them, and also worked alone. Both ways are exciting and manageable to me. Basically building and a little bit of breaking things. For security purposes, of course.
+                  I&apos;ve led teams, worked with teams, and also worked alone.
+                </p>
+                <p>
+                  I like to break things or break into things. For testing purposes only, of course.
+                </p>
+                <p>
+                  I love AI (supervised)
                 </p>
               </div>
             </div>
@@ -248,18 +219,15 @@ export const AboutTechSection: React.FC<AboutTechSectionProps> = ({
             </div>
           </div>
 
-          {/* Right Column: Enlarged Floating Logos Tech Stack */}
+          {/* Right Column: Frameworks & Tools Spiral + Separated Languages Below */}
           <div className="lg:col-span-5 lg:pl-4 flex flex-col">
-            <div className="flex items-baseline justify-between mb-4">
+            <div className="mb-4">
               <h3 className="text-xs sm:text-sm font-bold text-neutral-950 lowercase tracking-tight">
-                tech stack &amp; tools
+                frameworks &amp; tools
               </h3>
-              <span className="text-[10px] font-mono text-neutral-400">
-                {selectedTechId ? `Selected: ${selectedTechId}` : ''}
-              </span>
             </div>
 
-            <div className="w-full relative h-[340px] sm:h-[440px] lg:h-[500px] flex items-center justify-center bg-transparent overflow-hidden">
+            <div className="w-full relative h-[320px] sm:h-[380px] lg:h-[420px] flex items-center justify-center bg-transparent overflow-hidden">
               <InfiniteSpiral
                 items={spiralItems}
                 speed={0.45}
@@ -268,12 +236,30 @@ export const AboutTechSection: React.FC<AboutTechSectionProps> = ({
                 radius={isCompact ? 130 : 168}
                 cardWidth={isCompact ? 60 : 74}
                 cardHeight={isCompact ? 60 : 74}
-                verticalSpacing={isCompact ? 48 : 60}
-                cardsPerTurn={6}
+                verticalSpacing={isCompact ? 48 : 58}
+                cardsPerTurn={7}
                 perspective={1000}
                 pauseOnHover={true}
                 className="h-full w-full"
               />
+            </div>
+
+            {/* Languages (Separated Below the Frameworks & Tools Stack) */}
+            <div className="mt-6 pt-5 border-t border-neutral-200/80">
+              <h3 className="text-xs sm:text-sm font-bold text-neutral-950 lowercase tracking-tight mb-3">
+                languages
+              </h3>
+              <div className="flex flex-wrap gap-2">
+                {LANGUAGE_ITEMS.map((lang) => (
+                  <span
+                    key={lang.id}
+                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-[#F4F3EF] text-neutral-800 select-none"
+                  >
+                    <TechLogo id={lang.id} size={15} className="shrink-0" />
+                    <span>{lang.name}</span>
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
         </div>

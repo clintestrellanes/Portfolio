@@ -10,6 +10,7 @@ export interface ProjectIframePreviewProps {
   fallbackImage?: string;
   videoUrl?: string;
   title: string;
+  isDarkSurface?: boolean;
   className?: string;
 }
 
@@ -19,12 +20,13 @@ export const ProjectIframePreview: React.FC<ProjectIframePreviewProps> = ({
   fallbackImage,
   videoUrl,
   title,
+  isDarkSurface = false,
   className = '',
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
   const [scale, setScale] = useState<number>(0.45);
-  const [isLoaded, setIsLoaded] = useState<boolean>(false);
+  const [iframeLoaded, setIframeLoaded] = useState<boolean>(false);
   const [iframeFailed, setIframeFailed] = useState<boolean>(false);
   const [isPlayingVideo, setIsPlayingVideo] = useState<boolean>(false);
 
@@ -56,52 +58,22 @@ export const ProjectIframePreview: React.FC<ProjectIframePreviewProps> = ({
     return () => observer.disconnect();
   }, []);
 
-  // Reset loading state when source changes
+  // Reset iframe/video state only when source changes
   useEffect(() => {
     setIframeFailed(false);
-    setIsLoaded(false);
+    setIframeLoaded(false);
     setIsPlayingVideo(false);
   }, [liveUrl, embeddable, fallbackImage, videoUrl]);
-
-  // Immediately clear skeleton if fallback image is already cached
-  useEffect(() => {
-    if (!shouldRenderIframe && !isPlayingVideo && fallbackImage && imgRef.current) {
-      if (imgRef.current.complete && imgRef.current.naturalWidth > 0) {
-        setIsLoaded(true);
-      }
-    } else if (!shouldRenderIframe && !isPlayingVideo && !fallbackImage) {
-      setIsLoaded(true);
-    }
-  }, [shouldRenderIframe, isPlayingVideo, fallbackImage]);
 
   return (
     <div
       ref={containerRef}
-      className={`group relative w-full aspect-[16/10] overflow-hidden rounded-2xl bg-[#F0EFEA] ring-1 ring-black/[0.06] shadow-[0_24px_60px_-28px_rgba(17,17,17,0.22)] select-none ${className}`}
+      className={`group relative w-full aspect-[16/10] overflow-hidden rounded-2xl bg-[#F0EFEA] ring-1 transition-all duration-500 select-none ${
+        isDarkSurface
+          ? 'ring-white/15 shadow-[0_28px_70px_-24px_rgba(0,0,0,0.55)]'
+          : 'ring-black/[0.06] shadow-[0_24px_60px_-28px_rgba(17,17,17,0.22)]'
+      } ${className}`}
     >
-      {/* Subtle Loading Placeholder / Skeleton */}
-      {!isPlayingVideo && (
-        <div
-          aria-hidden="true"
-          className={`absolute inset-0 z-0 flex flex-col bg-[#F0EFEA] transition-opacity duration-500 ${
-            isLoaded ? 'opacity-0 pointer-events-none' : 'opacity-100'
-          }`}
-        >
-          <div className="flex-1 p-6 flex flex-col justify-between animate-pulse">
-            <div className="space-y-3">
-              <div className="h-3.5 w-2/5 rounded bg-neutral-300/60" />
-              <div className="h-2.5 w-3/4 rounded bg-neutral-300/45" />
-              <div className="h-2.5 w-1/2 rounded bg-neutral-300/45" />
-            </div>
-            <div className="grid grid-cols-3 gap-3">
-              <div className="h-14 rounded-xl bg-neutral-300/45" />
-              <div className="h-14 rounded-xl bg-neutral-300/45" />
-              <div className="h-14 rounded-xl bg-neutral-300/45" />
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* Inline Video Player (for non-live projects with a demo recording) */}
       {isPlayingVideo && videoUrl ? (
         <div className="relative z-[2] w-full h-full bg-neutral-950">
@@ -125,19 +97,25 @@ export const ProjectIframePreview: React.FC<ProjectIframePreviewProps> = ({
           </button>
         </div>
       ) : shouldRenderIframe && liveUrl ? (
-        /* Live Scaled Desktop Iframe (1280x800) */
+        /* Live Scaled Desktop Iframe (1280x800) with instant fallback poster underneath */
         <div className="relative z-[1] w-full h-full overflow-hidden">
+          {fallbackImage && (
+            <img
+              src={fallbackImage}
+              alt={`${title} preview`}
+              className="absolute inset-0 w-full h-full object-cover object-top"
+            />
+          )}
           <iframe
             src={liveUrl}
             title={`${title} live desktop preview`}
-            loading="lazy"
             scrolling="no"
             tabIndex={-1}
             aria-hidden="true"
-            onLoad={() => setIsLoaded(true)}
+            onLoad={() => setIframeLoaded(true)}
             onError={() => {
               setIframeFailed(true);
-              setIsLoaded(false);
+              setIframeLoaded(false);
             }}
             style={{
               width: `${DESKTOP_WIDTH}px`,
@@ -148,8 +126,8 @@ export const ProjectIframePreview: React.FC<ProjectIframePreviewProps> = ({
               border: 0,
               overflow: 'hidden',
             }}
-            className={`block bg-white transition-opacity duration-500 ${
-              isLoaded ? 'opacity-100' : 'opacity-0'
+            className={`relative z-[1] block bg-white transition-opacity duration-300 ${
+              iframeLoaded ? 'opacity-100' : 'opacity-0'
             }`}
           />
         </div>
@@ -158,12 +136,9 @@ export const ProjectIframePreview: React.FC<ProjectIframePreviewProps> = ({
           ref={imgRef}
           src={fallbackImage}
           alt={`${title} preview`}
-          loading="lazy"
-          onLoad={() => setIsLoaded(true)}
-          onError={() => setIsLoaded(true)}
-          className={`relative z-[1] w-full h-full object-cover object-top transition-all duration-500 ease-out ${
+          className={`relative z-[1] w-full h-full object-cover object-top transition-transform duration-500 ease-out ${
             liveUrl || canPlayInlineVideo ? 'group-hover:scale-[1.02]' : ''
-          } ${isLoaded ? 'opacity-100' : 'opacity-0'}`}
+          }`}
         />
       ) : (
         <div className="relative z-[1] w-full h-full flex flex-col items-center justify-center bg-[#F0EFEA] text-neutral-400 px-4 text-center">

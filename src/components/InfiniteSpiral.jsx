@@ -50,10 +50,12 @@ const InfiniteSpiral = ({
   pauseOnHover = true,
   imageFit = 'cover',
   grayscale = 0,
+  showLabels = true,
   className = ''
 }) => {
   const rootRef = useRef(null);
   const cardRefs = useRef([]);
+  const labelRefs = useRef([]);
   const progressRef = useRef(0);
   const targetProgressRef = useRef(0);
   const autoSpeedRef = useRef(0);
@@ -152,6 +154,17 @@ const InfiniteSpiral = ({
         card.style.filter = blur > 0.01 ? `blur(${blur.toFixed(2)}px)` : 'none';
         card.style.zIndex = String(Math.round(depth * 100000) + index);
         card.style.pointerEvents = opacity > 0.25 ? 'auto' : 'none';
+
+        const labelEl = labelRefs.current[index];
+        if (labelEl) {
+          const centerCloseness = 1 - smoothstep(0.15, 1.35, Math.abs(offset));
+          const frontFactor = smoothstep(0.55, 0.95, depth);
+          const labelFocus = centerCloseness * frontFactor;
+          const labelOpacity = 0.16 + 0.84 * labelFocus;
+          const labelShift = (1 - labelFocus) * -4;
+          labelEl.style.opacity = labelOpacity.toFixed(3);
+          labelEl.style.transform = `translateY(-50%) translateX(${labelShift.toFixed(2)}px)`;
+        }
       });
       frameId = requestAnimationFrame(render);
     };
@@ -246,7 +259,7 @@ const InfiniteSpiral = ({
               ref={node => {
                 cardRefs.current[index] = node;
               }}
-              className="absolute left-1/2 top-1/2 block h-[var(--spiral-height)] w-[var(--spiral-width)] overflow-hidden rounded-[var(--spiral-radius)] text-neutral-900  [backface-visibility:hidden] [transform-style:preserve-3d] [will-change:transform,opacity,filter] motion-reduce:transition-none cursor-pointer hover:border-neutral-900 transition-colors"
+              className={`absolute left-1/2 top-1/2 block h-[var(--spiral-height)] w-[var(--spiral-width)] overflow-visible rounded-[var(--spiral-radius)] text-neutral-900 [backface-visibility:hidden] [transform-style:preserve-3d] [will-change:transform,opacity,filter] motion-reduce:transition-none transition-colors ${item.onClick || item.href ? 'cursor-pointer' : ''}`}
               style={{ width: cardWidth, height: cardHeight, borderRadius: cardRadius }}
               href={item.href}
               target={item.target}
@@ -256,7 +269,6 @@ const InfiniteSpiral = ({
               onClick={() => item.onClick?.(item)}
             >
               {item.icon ? (
-                /* Purely centered logo with no text labels */
                 <div className="absolute inset-0 flex items-center justify-center p-3 select-none">
                   <div className="flex items-center justify-center w-full h-full">
                     {item.icon}
@@ -264,7 +276,7 @@ const InfiniteSpiral = ({
                 </div>
               ) : (
                 <img
-                  className="absolute inset-0 block h-full w-full select-none object-center"
+                  className="absolute inset-0 block h-full w-full select-none object-center rounded-[var(--spiral-radius)]"
                   src={item.src}
                   alt={item.alt}
                   loading={index < 6 ? 'eager' : 'lazy'}
@@ -278,6 +290,18 @@ const InfiniteSpiral = ({
                     filter: `grayscale(${Math.min(1, Math.max(0, grayscale))})`
                   }}
                 />
+              )}
+
+              {showLabels && (item.label || item.name) && (
+                <span
+                  ref={node => {
+                    labelRefs.current[index] = node;
+                  }}
+                  style={{ opacity: 0.16, transform: 'translateY(-50%)' }}
+                  className="pointer-events-none select-none absolute left-full top-1/2 ml-1.5 whitespace-nowrap text-xs sm:text-[13px] font-semibold tracking-tight text-neutral-900 font-display will-change-[opacity,transform]"
+                >
+                  {item.label ?? item.name}
+                </span>
               )}
             </Card>
           );
