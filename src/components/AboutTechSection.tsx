@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { InfiniteSpiral } from './InfiniteSpiral';
 import { TECH_ITEMS, LANGUAGE_ITEMS, TechLogo } from './TechLogos';
@@ -61,13 +61,62 @@ const EXPERIENCE_ITEMS: TimelineEntry[] = [
   },
 ];
 
+interface SparkleParticle {
+  id: number;
+  text: string;
+  x: number;
+  y: number;
+  rotate: number;
+  scale: number;
+}
+
+const SPARKLE_GLYPHS = [
+  '⋆˚☆',
+  '˖°⋆',
+  '｡°✮',
+  '✮˖',
+  '࣪⊹',
+  '⋆.˚',
+  '☆˖°',
+  '⊹⋆',
+  '⋆',
+  '☆',
+  '✮',
+  '⊹',
+];
+
 export const AboutTechSection: React.FC = () => {
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<'education' | 'experience' | null>(null);
+  const [sparkles, setSparkles] = useState<SparkleParticle[]>([]);
+  const sparkleIdRef = useRef(0);
   const [isCompact, setIsCompact] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 640 : false
   );
   const email = 'clintjayestrellanes17@gmail.com';
+
+  const triggerCoolStuffSparkles = () => {
+    const count = 8;
+    const batch: SparkleParticle[] = Array.from({ length: count }, (_, i) => {
+      const baseAngle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.55;
+      const distanceX = 34 + Math.random() * 58;
+      const distanceY = 26 + Math.random() * 44;
+      return {
+        id: ++sparkleIdRef.current,
+        text: SPARKLE_GLYPHS[Math.floor(Math.random() * SPARKLE_GLYPHS.length)],
+        x: Math.cos(baseAngle) * distanceX,
+        y: Math.sin(baseAngle) * distanceY - 12,
+        rotate: Math.round((Math.random() - 0.5) * 34),
+        scale: 0.85 + Math.random() * 0.45,
+      };
+    });
+
+    const ids = new Set(batch.map((p) => p.id));
+    setSparkles((prev) => [...prev, ...batch]);
+    setTimeout(() => {
+      setSparkles((prev) => prev.filter((p) => !ids.has(p.id)));
+    }, 950);
+  };
 
   React.useEffect(() => {
     const handleResize = () => setIsCompact(window.innerWidth < 640);
@@ -134,10 +183,12 @@ export const AboutTechSection: React.FC = () => {
                 </div>
               </div>
 
-              {/* Bio Paragraphs */}
               <div className="sm:col-span-7 space-y-3.5 text-sm sm:text-[15px] leading-relaxed text-neutral-700">
+                <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-neutral-950 font-display leading-[1.08] pb-1">
+                  Clint Jay Estrellanes
+                </h2>
                 <p>
-                  I&apos;m <strong className="font-bold text-neutral-950">Clint Jay Estrellanes</strong>, a Developer and a Tech Enthusiast. I transform ideas to reality. I explore, build, and utilize new technology to create systems effectively and efficiently.
+                  I transform ideas to reality. I explore, build, and utilize new technology to create systems effectively and efficiently that people use.
                 </p>
                 <p>
                   I&apos;ve led teams, worked with teams, and also worked alone.
@@ -145,8 +196,93 @@ export const AboutTechSection: React.FC = () => {
                 <p>
                   I like to break things or break into things. For testing purposes only, of course.
                 </p>
-                <p>
-                  I love AI (supervised)
+                <p className="leading-[2]">
+                  Currently, I&apos;m diving deep with generative AI
+                  <span
+                    className="inline-flex items-center align-middle mx-2 -space-x-1.5 hover:space-x-0.5 transition-all duration-300"
+                    aria-label="Gemini, Claude, DeepSeek, and Grok"
+                  >
+                    <span
+                      title="Gemini"
+                      className="relative z-[1] inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-[9px] bg-white text-neutral-950 border border-neutral-200/90 shadow-[0_3px_10px_rgba(0,0,0,0.09)] -rotate-[10deg] transition-transform duration-200 hover:-translate-y-1 hover:scale-110 hover:rotate-0 hover:z-20"
+                    >
+                      <svg viewBox="0 0 24 24" className="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="currentColor" aria-hidden="true">
+                        <path d="M12 1.5C12.35 7.45 16.55 11.65 22.5 12C16.55 12.35 12.35 16.55 12 22.5C11.65 16.55 7.45 12.35 1.5 12C7.45 11.65 11.65 7.45 12 1.5Z" />
+                      </svg>
+                    </span>
+                    <span
+                      title="Claude"
+                      className="relative z-[2] inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-[9px] bg-white text-neutral-950 border border-neutral-200/90 shadow-[0_3px_10px_rgba(0,0,0,0.09)] rotate-[6deg] transition-transform duration-200 hover:-translate-y-1 hover:scale-110 hover:rotate-0 hover:z-20"
+                    >
+                      <svg viewBox="0 0 24 24" className="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="none" stroke="currentColor" aria-hidden="true">
+                        <circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none" />
+                        <g strokeWidth="1.95" strokeLinecap="round">
+                          <line x1="12" y1="2.4" x2="12" y2="8.8" />
+                          <line x1="12" y1="15.2" x2="12" y2="21.6" />
+                          <line x1="2.4" y1="12" x2="8.8" y2="12" />
+                          <line x1="15.2" y1="12" x2="21.6" y2="12" />
+                          <line x1="5.2" y1="5.2" x2="9.7" y2="9.7" />
+                          <line x1="14.3" y1="14.3" x2="18.8" y2="18.8" />
+                          <line x1="18.8" y1="5.2" x2="14.3" y2="9.7" />
+                          <line x1="9.7" y1="14.3" x2="5.2" y2="18.8" />
+                          <line x1="8.2" y1="3.4" x2="10.4" y2="8.6" />
+                          <line x1="13.6" y1="15.4" x2="15.8" y2="20.6" />
+                          <line x1="20.6" y1="8.2" x2="15.4" y2="10.4" />
+                          <line x1="8.6" y1="13.6" x2="3.4" y2="15.8" />
+                        </g>
+                      </svg>
+                    </span>
+                    <span
+                      title="DeepSeek"
+                      className="relative z-[3] inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-[9px] bg-white text-neutral-950 border border-neutral-200/90 shadow-[0_3px_10px_rgba(0,0,0,0.09)] -rotate-[6deg] transition-transform duration-200 hover:-translate-y-1 hover:scale-110 hover:rotate-0 hover:z-20"
+                    >
+                      <svg viewBox="0 0 24 24" className="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="currentColor" aria-hidden="true">
+                        <path d="M19.9 8.1C18.5 8.2 17.3 9.1 16.9 10.4C16.7 10.9 16.3 11.4 15.8 11.7C14.7 8.4 12.1 6.3 8.9 6.3C5.3 6.3 2.5 9.1 2.5 12.8C2.5 16.4 5.4 18.8 9.6 18.8C13.5 18.8 16.5 16.7 17.6 13.7C18.6 13.9 19.7 13.7 20.6 13.1C21.2 12.7 21.5 12.1 21.4 11.5C20.5 11.7 19.6 11.5 19.1 11.1C20.1 10.4 20.7 9.3 20.6 8.3C20.6 8.1 20.2 8.0 19.9 8.1ZM7.4 12.5C6.8 12.5 6.3 12 6.3 11.4C6.3 10.8 6.8 10.3 7.4 10.3C8 10.3 8.5 10.8 8.5 11.4C8.5 12 8 12.5 7.4 12.5Z" />
+                      </svg>
+                    </span>
+                    <span
+                      title="Grok"
+                      className="relative z-[4] inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-[9px] bg-white text-neutral-950 border border-neutral-200/90 shadow-[0_3px_10px_rgba(0,0,0,0.09)] rotate-[9deg] transition-transform duration-200 hover:-translate-y-1 hover:scale-110 hover:rotate-0 hover:z-20"
+                    >
+                      <svg viewBox="0 0 24 24" className="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="none" stroke="currentColor" aria-hidden="true">
+                        <path d="M17.8 8.2A7.3 7.3 0 1 0 19 14.1" strokeWidth="2.3" strokeLinecap="round" />
+                        <path d="M4.5 19.5L19.5 4.5" strokeWidth="2.4" strokeLinecap="round" />
+                        <path d="M15.4 13.2A3.9 3.9 0 0 1 9.8 15.1" strokeWidth="2" strokeLinecap="round" />
+                      </svg>
+                    </span>
+                  </span>
+                  and building{' '}
+                  <span className="relative inline-block mx-0.5 align-baseline">
+                    <button
+                      type="button"
+                      onClick={triggerCoolStuffSparkles}
+                      className="relative z-10 inline-block px-3 py-0.5 rounded-full border border-neutral-950 bg-white text-neutral-950 font-semibold leading-snug cursor-pointer transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:scale-[1.04] hover:bg-neutral-950 hover:text-white hover:shadow-[0_8px_18px_-6px_rgba(17,17,17,0.35)] active:translate-y-0 active:scale-[0.96]"
+                    >
+                      cool stuff
+                    </button>
+                    <AnimatePresence>
+                      {sparkles.map((sparkle) => (
+                        <motion.span
+                          key={sparkle.id}
+                          aria-hidden="true"
+                          initial={{ opacity: 0, x: 0, y: 0, scale: 0.4, rotate: 0 }}
+                          animate={{
+                            opacity: [0, 1, 1, 0],
+                            x: sparkle.x,
+                            y: sparkle.y,
+                            scale: [0.4, sparkle.scale, sparkle.scale * 0.9],
+                            rotate: sparkle.rotate,
+                          }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+                          className="pointer-events-none select-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 whitespace-nowrap text-xs sm:text-sm text-neutral-900"
+                        >
+                          {sparkle.text}
+                        </motion.span>
+                      ))}
+                    </AnimatePresence>
+                  </span>{' '}
+                  with it.
                 </p>
               </div>
             </div>
