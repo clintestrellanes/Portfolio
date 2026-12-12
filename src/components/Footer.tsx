@@ -3,6 +3,13 @@ import { ArrowUp, ArrowUpRight, Check, Copy, Facebook, Github, Linkedin, Mail, M
 
 const EMAIL = 'clintjayestrellanes17@gmail.com';
 
+const FEATURED_LINKS = [
+  { label: 'QUAMC', url: 'https://quamc.norsu.online/login' },
+  { label: 'interNORSU', url: 'https://intern.norsu.online/' },
+  { label: 'NORSU SMS', url: 'https://sms.norsu.online/' },
+  { label: 'FAINA (GitHub)', url: 'https://github.com/clintestrellanes/faina' },
+];
+
 const SOCIAL_LINKS = [
   { label: 'GitHub', url: 'https://github.com/clintestrellanes', icon: Github },
   { label: 'LinkedIn', url: 'https://www.linkedin.com/in/clint-jay-estrellanes-564957282/', icon: Linkedin },
@@ -24,7 +31,9 @@ export const Footer: React.FC = () => {
   };
 
   const handleCopyEmail = () => {
-    navigator.clipboard.writeText(EMAIL);
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(EMAIL).catch(() => {});
+    }
     setCopiedEmail(true);
     setTimeout(() => setCopiedEmail(false), 2200);
   };
@@ -79,24 +88,31 @@ export const Footer: React.FC = () => {
 
           {/* Structured Info Columns */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10 mt-14 sm:mt-16 pt-10 border-t border-neutral-800/90">
-            {/* Identity & Location */}
-            <div className="md:col-span-5 space-y-3">
+            {/* Identity, Location & Availability */}
+            <div className="md:col-span-4 space-y-3">
               <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-white font-display">
                 Clint Jay C. Estrellanes
               </h3>
-              <p className="text-sm text-neutral-400 leading-relaxed max-w-md">
-                Full Stack Web Developer
+              <p className="text-sm text-neutral-400 leading-relaxed max-w-sm">
+                Full Stack Web Developer &amp; AI Systems Builder
               </p>
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs text-neutral-400">
+              <div className="flex flex-col gap-2 pt-1 text-xs text-neutral-400">
                 <span className="inline-flex items-center gap-1.5">
                   <MapPin className="w-3.5 h-3.5 text-neutral-500 shrink-0" />
                   <span>Dumaguete City, Philippines</span>
+                </span>
+                <span className="inline-flex items-center gap-2 text-neutral-300">
+                  <span className="relative flex h-2 w-2 shrink-0">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60" />
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+                  </span>
+                  <span>Open to opportunities &amp; collaborations</span>
                 </span>
               </div>
             </div>
 
             {/* Section Navigation */}
-            <div className="md:col-span-3 space-y-3">
+            <div className="md:col-span-2 space-y-3">
               <span className="block text-[11px] font-mono uppercase tracking-wider text-neutral-500">
                 Navigation
               </span>
@@ -131,8 +147,30 @@ export const Footer: React.FC = () => {
               </ul>
             </div>
 
+            {/* Featured Projects */}
+            <div className="md:col-span-3 space-y-3">
+              <span className="block text-[11px] font-mono uppercase tracking-wider text-neutral-500">
+                Featured Work
+              </span>
+              <ul className="space-y-2 text-sm text-neutral-300">
+                {FEATURED_LINKS.map((item) => (
+                  <li key={item.url}>
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group inline-flex items-center gap-1.5 hover:text-white transition-colors"
+                    >
+                      <span>{item.label}</span>
+                      <ArrowUpRight className="w-3.5 h-3.5 text-neutral-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
             {/* Social Profiles */}
-            <div className="md:col-span-4 space-y-3">
+            <div className="md:col-span-3 space-y-3">
               <span className="block text-[11px] font-mono uppercase tracking-wider text-neutral-500">
                 Profiles
               </span>

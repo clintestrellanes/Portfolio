@@ -4,7 +4,7 @@ import { InfiniteSpiral } from './InfiniteSpiral';
 import { TECH_ITEMS, LANGUAGE_ITEMS, TechLogo } from './TechLogos';
 import { Mail, ArrowUpRight, ArrowDownRight, Copy, Check, Github, Linkedin, Facebook } from 'lucide-react';
 
-import me from '../assets/me.jpg';
+import me from '../assets/clint.jpg';
 
 interface TimelineEntry {
   period: string;
@@ -37,6 +37,18 @@ const EXPERIENCE_ITEMS: TimelineEntry[] = [
   },
   {
     period: '2026',
+    title: 'Creator & Solo Developer',
+    org: 'FAINA — AI-Assisted Financial Tracker (Open Source)',
+    detail: 'Zero-dependency Python/JS finance harness with 2-way Git sync',
+  },
+  {
+    period: '2026',
+    title: 'Faculty Evaluation Platform',
+    org: 'Capstone Project (QUAMC)',
+    detail: 'Lead & full-stack development (Symfony & React)',
+  },
+  {
+    period: '2026',
     title: 'Lead Developer & Full Stack',
     org: 'NIEL — Agentic AI University Assistant',
     detail: 'LangGraph multi-agent RAG, FAISS search, Dijkstra map',
@@ -46,12 +58,6 @@ const EXPERIENCE_ITEMS: TimelineEntry[] = [
     title: 'CEO & Lead Developer',
     org: 'TaskBuddy (DICT PSC 9 Regional Finalist)',
     detail: 'Escrow micro-economy, student gig platform (FastAPI & React)',
-  },
-  {
-    period: '2026',
-    title: 'Faculty Evaluation Platform',
-    org: 'Capstone Project (QUAMC)',
-    detail: 'Full-stack development (Symfony & React)',
   },
   {
     period: '2025 -\n2026',
@@ -126,7 +132,9 @@ export const AboutTechSection: React.FC = () => {
 
   const handleCopyEmail = (e: React.MouseEvent) => {
     e.stopPropagation();
-    navigator.clipboard.writeText(email);
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(email).catch(() => {});
+    }
     setCopiedEmail(true);
     setTimeout(() => setCopiedEmail(false), 2200);
   };
@@ -178,7 +186,7 @@ export const AboutTechSection: React.FC = () => {
                     src={me}
                     alt="Clint Jay Estrellanes"
                     referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover filter grayscale contrast-125 hover:grayscale-0 hover:contrast-100 transition-[filter] duration-500 ease-out"
+                    className="w-full h-full object-cover object-[center_42%] filter grayscale contrast-125 hover:grayscale-0 hover:contrast-100 transition-[filter] duration-500 ease-out"
                   />
                 </div>
               </div>
@@ -357,22 +365,25 @@ export const AboutTechSection: React.FC = () => {
 
           {/* Right Column: Frameworks & Tools Spiral + Separated Languages Below */}
           <div className="lg:col-span-5 lg:pl-4 flex flex-col">
-            <div className="mb-4">
+            <div className="mb-3 flex items-baseline justify-between gap-2">
               <h3 className="text-xs sm:text-sm font-bold text-neutral-950 lowercase tracking-tight">
                 frameworks &amp; tools
               </h3>
+              <span className="text-[10px] font-mono text-neutral-400 tracking-tight select-none">
+                drag to spin
+              </span>
             </div>
 
-            <div className="w-full relative h-[320px] sm:h-[380px] lg:h-[420px] flex items-center justify-center bg-transparent overflow-hidden">
+            <div className="w-full relative h-[320px] sm:h-[380px] lg:h-[420px] flex items-center justify-center bg-transparent overflow-hidden [mask-image:linear-gradient(to_bottom,transparent_0%,black_12%,black_88%,transparent_100%)]">
               <InfiniteSpiral
                 items={spiralItems}
                 speed={0.45}
                 direction="up"
                 animationMode="all"
-                radius={isCompact ? 130 : 168}
-                cardWidth={isCompact ? 60 : 74}
-                cardHeight={isCompact ? 60 : 74}
-                verticalSpacing={isCompact ? 48 : 58}
+                radius={isCompact ? 115 : 148}
+                cardWidth={isCompact ? 56 : 70}
+                cardHeight={isCompact ? 56 : 70}
+                verticalSpacing={isCompact ? 46 : 56}
                 cardsPerTurn={7}
                 perspective={1000}
                 pauseOnHover={true}

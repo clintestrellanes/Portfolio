@@ -129,8 +129,13 @@ const InfiniteSpiral = ({
       const half = count / 2;
       const width = Math.max(bounds.width, 1);
       const height = Math.max(bounds.height, 1);
-      const fit = Math.min(1, width / (cardWidth * 2.8), height / (cardHeight * 2.35));
-      const responsiveRadius = Math.min(radius, Math.max(72, width * 0.36)) * fit;
+      const fit = Math.min(1, width / (cardWidth * 3.1), height / (cardHeight * 2.35));
+      const labelAllowance = showLabels ? Math.min(118, width * 0.28) : 0;
+      const centerOffsetX = showLabels ? -Math.min(44, width * 0.1) : 0;
+      const rightClearance = width / 2 - centerOffsetX - (cardWidth * fit) / 2 - labelAllowance;
+      const leftClearance = width / 2 + centerOffsetX - (cardWidth * fit) / 2 - 12;
+      const safeMaxRadius = Math.max(58, Math.min(rightClearance, leftClearance));
+      const responsiveRadius = Math.min(radius * fit, safeMaxRadius);
       const fadeStart = clamp(1 - edgeFade, 0, 0.98);
       const turnSize = Math.max(cardsPerTurn, 1);
 
@@ -143,7 +148,7 @@ const InfiniteSpiral = ({
         const scale = (1 + (centerScale - 1) * focus) * fit;
         const angle = offset * (360 / turnSize) + rotation;
         const angleRadians = (angle * Math.PI) / 180;
-        const x = Math.sin(angleRadians) * responsiveRadius;
+        const x = centerOffsetX + Math.sin(angleRadians) * responsiveRadius;
         const z = Math.cos(angleRadians) * responsiveRadius;
         const depthScale = clamp(perspective / Math.max(perspective - z, 1), 0.72, 1.45);
         const visualScale = scale * depthScale;
@@ -192,7 +197,8 @@ const InfiniteSpiral = ({
     centerScale,
     edgeFade,
     edgeBlur,
-    pauseOnHover
+    pauseOnHover,
+    showLabels
   ]);
 
   const dragEnabled = animationMode === 'drag' || animationMode === 'all';

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 
 interface NavbarProps {
   activeSection: 'hero' | 'about' | 'projects' | 'contact';
+  isDarkSurface?: boolean;
 }
 
 const NAV_ITEMS: Array<{ id: 'hero' | 'about' | 'projects' | 'contact'; label: string }> = [
@@ -11,17 +12,28 @@ const NAV_ITEMS: Array<{ id: 'hero' | 'about' | 'projects' | 'contact'; label: s
   { id: 'contact', label: 'Contact Me' },
 ];
 
-export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
+export const Navbar: React.FC<NavbarProps> = ({ activeSection, isDarkSurface = false }) => {
   const [scrolled, setScrolled] = useState(false);
-  const isDarkMode = activeSection === 'contact';
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const isDarkMode = activeSection === 'contact' || isDarkSurface;
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 40);
+      const y = window.scrollY;
+      setScrolled(y > 40);
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      setScrollProgress(Math.min(1, Math.max(0, y / maxScroll)));
     };
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener('resize', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+    };
   }, []);
 
   const scrollToSection = (id: 'hero' | 'about' | 'projects' | 'contact') => {
@@ -33,9 +45,9 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-40 transition-all duration-300 ${
+      className={`fixed top-0 inset-x-0 z-40 transition-all duration-500 ${
         isDarkMode
-          ? 'bg-[#111111]/85 backdrop-blur-md border-b border-neutral-800/80 py-2.5 sm:py-3.5'
+          ? 'bg-[#111111]/80 backdrop-blur-md border-b border-white/10 py-2.5 sm:py-3.5'
           : scrolled
             ? 'bg-white/90 backdrop-blur-md border-b border-neutral-200/80 shadow-xs py-2.5 sm:py-3.5'
             : 'bg-transparent py-3 sm:py-5'
@@ -55,6 +67,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
               <button
                 key={item.id}
                 type="button"
+                aria-current={isActive ? 'location' : undefined}
                 onClick={() => scrollToSection(item.id)}
                 className={`px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full whitespace-nowrap transition-colors duration-200 cursor-pointer ${
                   isDarkMode
@@ -71,6 +84,21 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
             );
           })}
         </nav>
+      </div>
+
+      {/* Subtle Scroll Progress Hairline */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] transition-opacity duration-300 ${
+          scrolled ? 'opacity-100' : 'opacity-0'
+        }`}
+      >
+        <div
+          style={{ transform: `scaleX(${scrollProgress})`, transformOrigin: 'left center' }}
+          className={`h-full w-full transition-colors duration-500 ${
+            isDarkMode ? 'bg-white/65' : 'bg-neutral-950/70'
+          }`}
+        />
       </div>
     </header>
   );

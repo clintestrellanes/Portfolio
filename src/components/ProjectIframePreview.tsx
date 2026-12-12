@@ -6,6 +6,7 @@ const DESKTOP_HEIGHT = 800;
 
 export interface ProjectIframePreviewProps {
   liveUrl?: string;
+  githubUrl?: string;
   embeddable?: boolean;
   fallbackImage?: string;
   videoUrl?: string;
@@ -16,6 +17,7 @@ export interface ProjectIframePreviewProps {
 
 export const ProjectIframePreview: React.FC<ProjectIframePreviewProps> = ({
   liveUrl,
+  githubUrl,
   embeddable = true,
   fallbackImage,
   videoUrl,
@@ -32,6 +34,7 @@ export const ProjectIframePreview: React.FC<ProjectIframePreviewProps> = ({
 
   const shouldRenderIframe = Boolean(liveUrl && embeddable && !iframeFailed && !isPlayingVideo);
   const canPlayInlineVideo = Boolean(!liveUrl && videoUrl);
+  const fallbackExternalUrl = !liveUrl && !canPlayInlineVideo ? githubUrl : undefined;
 
   // Measure container width and keep desktop 1280x800 iframe scaled proportionally
   useLayoutEffect(() => {
@@ -64,6 +67,18 @@ export const ProjectIframePreview: React.FC<ProjectIframePreviewProps> = ({
     setIframeLoaded(false);
     setIsPlayingVideo(false);
   }, [liveUrl, embeddable, fallbackImage, videoUrl]);
+
+  // Allow closing inline video with Escape key
+  useEffect(() => {
+    if (!isPlayingVideo) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsPlayingVideo(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isPlayingVideo]);
 
   return (
     <div
@@ -109,6 +124,7 @@ export const ProjectIframePreview: React.FC<ProjectIframePreviewProps> = ({
           <iframe
             src={liveUrl}
             title={`${title} live desktop preview`}
+            loading="lazy"
             scrolling="no"
             tabIndex={-1}
             aria-hidden="true"
@@ -136,8 +152,9 @@ export const ProjectIframePreview: React.FC<ProjectIframePreviewProps> = ({
           ref={imgRef}
           src={fallbackImage}
           alt={`${title} preview`}
+          loading="lazy"
           className={`relative z-[1] w-full h-full object-cover object-top transition-transform duration-500 ease-out ${
-            liveUrl || canPlayInlineVideo ? 'group-hover:scale-[1.02]' : ''
+            liveUrl || canPlayInlineVideo || fallbackExternalUrl ? 'group-hover:scale-[1.02]' : ''
           }`}
         />
       ) : (
@@ -146,10 +163,10 @@ export const ProjectIframePreview: React.FC<ProjectIframePreviewProps> = ({
         </div>
       )}
 
-      {/* Centered Arrow Hover Overlay (for live sites) */}
-      {!isPlayingVideo && liveUrl && (
+      {/* Centered Arrow Hover Overlay (for live sites or GitHub-only cards) */}
+      {!isPlayingVideo && (liveUrl || fallbackExternalUrl) && (
         <a
-          href={liveUrl}
+          href={liveUrl ?? fallbackExternalUrl}
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Open ${title}`}
@@ -173,6 +190,12 @@ export const ProjectIframePreview: React.FC<ProjectIframePreviewProps> = ({
         >
           <span className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-white/90 text-neutral-950 shadow-lg backdrop-blur-sm opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-100 group-focus-within:opacity-100 group-focus-within:scale-100 transition-all duration-200">
             <Play className="w-4 h-4 fill-current ml-0.5" aria-hidden="true" />
+          </span>
+
+          {/* Subtle Resting Demo Cue (Discoverable on touch/mobile and desktop) */}
+          <span className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-neutral-950/75 text-white text-[10px] font-mono uppercase tracking-wider backdrop-blur-md ring-1 ring-white/10 transition-opacity duration-200 group-hover:opacity-0">
+            <Play className="w-2.5 h-2.5 fill-current" aria-hidden="true" />
+            <span>Demo</span>
           </span>
         </button>
       )}

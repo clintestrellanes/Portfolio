@@ -2,11 +2,13 @@ import quamcPreview from '../assets/images/quamc-preview.png';
 import interNorsuPreview from '../assets/images/internorsu-preview.png';
 import smsPreview from '../assets/images/sms-norsu-preview.png';
 import norsuSurfersPoster from '../assets/images/norsu-surfers-poster.png';
+import fainaPreview from '../assets/images/faina-preview.png';
 import nielPreview from '../assets/images/niel-preview.png';
 import toothaliePreview from '../assets/images/toothalie-preview.png';
 import taskbuddyPoster from '../assets/images/TaskBuddy Pitch Deck.png';
 import smsVideo from '../assets/videos/SMS.mp4';
 import norsuSurfersVideo from '../assets/videos/NorsuSurfers.mp4';
+import fainaVideo from '../assets/videos/FAINA.mp4';
 import nielVideo from '../assets/videos/NIEL.mp4';
 import toothalieVideo from '../assets/videos/Toothalie.mp4';
 
@@ -147,6 +149,34 @@ export const PROJECTS_DATA: Project[] = [
     theme: {
       bg: '#0D2B1B',
       glow: 'rgba(52, 211, 153, 0.28)',
+      isDark: true,
+    },
+  },
+  {
+    id: 'faina-financial-tracker',
+    title: 'FAINA — AI-Assisted Financial Tracker',
+    subtitle: 'Zero-dependency, local-first personal finance harness with 2-way Git sync',
+    category: 'AI / Data',
+    role: 'Solo Developer & Creator',
+    isSolo: true,
+    year: '2026',
+    shortDescription:
+      'Zero-dependency, local-first personal financial tracker and AI-agent harness built with pure Python 3 stdlib and a dark editorial web + terminal UI. Separates open-source app code from a private Git data vault with Quick List AI digestion and conflict-free 2-way semantic sync across PC and Android Termux.',
+    fullDescription:
+      'Created FAINA as a zero-dependency, local-first financial right hand and AI-agent harness engineered with pure Python 3 standard library and a responsive vanilla HTML/CSS/JS dark editorial dashboard plus colored ANSI terminal UI. Implements a decoupled Public App + Private Git data vault architecture with pre-commit leak guards, a Quick Expense List with pinned AI context for LLM agent digestion, an immutable NDJSON CRDT audit trail with 1-click restore, Google Sheets–compatible 7-column CSV import/export, and a conflict-free 3-way semantic JSON sync engine across desktop Linux/macOS and Android Termux.',
+    fallbackImage: fainaPreview,
+    videoUrl: fainaVideo,
+    githubUrl: 'https://github.com/clintestrellanes/faina',
+    tags: ['Python 3 Stdlib', 'Vanilla JS', 'AI Agent Harness', '2-Way Git Sync', 'Local-First', 'CLI / Termux'],
+    highlights: [
+      'Zero external dependencies or build steps: pure Python 3 stdlib backend, responsive dark editorial web dashboard, and adaptive ANSI terminal UI.',
+      'Decoupled Public App + Private Git data vault with UUID 3-way semantic JSON merge, soft-delete tombstones, and immutable CRDT audit logging.',
+      'AI-ready Quick Expense List with pinned context so coding agents (Antigravity, Claude Code) digest raw phone notes directly into the 7-column ledger.',
+    ],
+    metrics: 'Open Source • Zero Dependencies • PC & Android Termux',
+    theme: {
+      bg: '#0B0C10',
+      glow: 'rgba(132, 125, 255, 0.34)',
       isDark: true,
     },
   },

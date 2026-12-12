@@ -7,6 +7,7 @@ import { Footer } from './components/Footer';
 
 export default function App() {
   const [activeSection, setActiveSection] = useState<'hero' | 'about' | 'projects' | 'contact'>('hero');
+  const [isProjectsDarkTheme, setIsProjectsDarkTheme] = useState(false);
 
   // Scrollspy to update active section in navbar
   useEffect(() => {
@@ -42,20 +43,23 @@ export default function App() {
   const handleScrollToAbout = () => {
     const aboutElement = document.getElementById('about');
     if (aboutElement) {
-      aboutElement.scrollIntoView({ behavior: 'smooth' });
+      aboutElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] text-[#111111] flex flex-col font-sans selection:bg-neutral-900 selection:text-white">
-      <Navbar activeSection={activeSection} />
+      <Navbar
+        activeSection={activeSection}
+        isDarkSurface={activeSection === 'projects' && isProjectsDarkTheme}
+      />
 
       <main className="flex-1 w-full">
         <HeroSection onScrollToNext={handleScrollToAbout} />
 
         <AboutTechSection />
 
-        <ProjectsSection />
+        <ProjectsSection onThemeDarkChange={setIsProjectsDarkTheme} />
       </main>
 
       <Footer />

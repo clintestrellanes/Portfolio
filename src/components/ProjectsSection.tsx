@@ -1,7 +1,11 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Project, PROJECTS_DATA } from '../data/projectsData';
 import { ProjectIframePreview } from './ProjectIframePreview';
 import { ArrowUpRight, Github } from 'lucide-react';
+
+interface ProjectsSectionProps {
+  onThemeDarkChange?: (isDark: boolean) => void;
+}
 
 const getDisplayUrl = (url: string): string => {
   try {
@@ -14,31 +18,41 @@ const getDisplayUrl = (url: string): string => {
   }
 };
 
-export const ProjectsSection: React.FC = () => {
+const matchesCategory = (project: Project, category: string): boolean => {
+  if (category === 'All') return true;
+  if (category === 'Live Sites') return Boolean(project.liveUrl);
+  if (category === 'Open Source') return Boolean(project.githubUrl);
+  if (category === 'Solo Projects') {
+    return Boolean(project.isSolo || project.category === 'Solo Project');
+  }
+  if (category === 'Web App') {
+    return (
+      project.category === 'Web App' ||
+      project.id === 'toothalie-clinic-suite' ||
+      project.id === 'faina-financial-tracker'
+    );
+  }
+  return project.category === category;
+};
+
+const CATEGORIES = ['All', 'Live Sites', 'Open Source', 'Solo Projects', 'Web App', 'AI / Data'] as const;
+
+export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onThemeDarkChange }) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [hoveredProjectId, setHoveredProjectId] = useState<string | null>(null);
 
-  const categories = ['All', 'Live Sites', 'Solo Projects', 'Web App', 'AI / Data'];
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const cat of CATEGORIES) {
+      counts[cat] = PROJECTS_DATA.filter((p) => matchesCategory(p, cat)).length;
+    }
+    return counts;
+  }, []);
 
-  const filteredProjects = useMemo(() => {
-    return PROJECTS_DATA.filter((project) => {
-      if (selectedCategory !== 'All') {
-        if (selectedCategory === 'Live Sites') {
-          if (!project.liveUrl) return false;
-        } else if (selectedCategory === 'Solo Projects') {
-          if (!project.isSolo && project.category !== 'Solo Project') return false;
-        } else if (selectedCategory === 'Web App') {
-          const isWeb =
-            project.category === 'Web App' || project.id === 'toothalie-clinic-suite';
-          if (!isWeb) return false;
-        } else if (project.category !== selectedCategory) {
-          return false;
-        }
-      }
-
-      return true;
-    });
-  }, [selectedCategory]);
+  const filteredProjects = useMemo(
+    () => PROJECTS_DATA.filter((project) => matchesCategory(project, selectedCategory)),
+    [selectedCategory]
+  );
 
   const activeHoveredProject = useMemo(
     () => filteredProjects.find((p) => p.id === hoveredProjectId) ?? null,
@@ -47,6 +61,19 @@ export const ProjectsSection: React.FC = () => {
 
   const activeTheme = activeHoveredProject?.theme ?? null;
   const isDarkTheme = Boolean(activeTheme?.isDark);
+
+  useEffect(() => {
+    onThemeDarkChange?.(isDarkTheme);
+  }, [isDarkTheme, onThemeDarkChange]);
+
+  useEffect(() => {
+    return () => onThemeDarkChange?.(false);
+  }, [onThemeDarkChange]);
+
+  const handleSelectCategory = (cat: string) => {
+    setSelectedCategory(cat);
+    setHoveredProjectId(null);
+  };
 
   const renderProjectTitle = (title: string) => {
     const separator = ' — ';
@@ -98,7 +125,7 @@ export const ProjectsSection: React.FC = () => {
         <div
           aria-hidden="true"
           style={{
-            background: `radial-gradient(ellipse 72% 82% at ${isReversed ? '72%' : '28%'} 50%, ${project.theme.glow}, transparent 85%)`,
+            background: `radial-gradient(ellipse 64% 68% at ${isReversed ? '72%' : '28%'} 50%, ${project.theme.glow}, transparent 70%)`,
           }}
           className={`pointer-events-none absolute -inset-x-4 sm:-inset-x-6 -inset-y-2 sm:-inset-y-4 rounded-3xl sm:rounded-[32px] overflow-hidden transition-opacity duration-700 ease-out ${
             isThisHovered ? 'opacity-100' : 'opacity-0'
@@ -113,6 +140,7 @@ export const ProjectsSection: React.FC = () => {
         >
           <ProjectIframePreview
             liveUrl={project.liveUrl}
+            githubUrl={project.githubUrl}
             embeddable={project.embeddable}
             fallbackImage={project.fallbackImage}
             videoUrl={project.videoUrl}
@@ -175,6 +203,25 @@ export const ProjectsSection: React.FC = () => {
                   ·
                 </span>
                 <span>Solo</span>
+              </>
+            )}
+            {project.githubUrl && (
+              <>
+                <span
+                  className={`transition-colors duration-500 ${
+                    isDarkTheme ? 'text-white/45' : 'text-neutral-400'
+                  }`}
+                  aria-hidden="true"
+                >
+                  ·
+                </span>
+                <span
+                  className={`font-semibold transition-colors duration-500 ${
+                    isDarkTheme ? 'text-indigo-300' : 'text-neutral-900'
+                  }`}
+                >
+                  Open Source
+                </span>
               </>
             )}
             {isOnHold && (
@@ -246,18 +293,22 @@ export const ProjectsSection: React.FC = () => {
                   href={project.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`group inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-medium border-b border-transparent pb-0.5 transition-colors duration-300 ${
-                    isDarkTheme
-                      ? 'text-white/75 hover:text-white hover:border-white'
-                      : 'text-neutral-600 hover:text-neutral-950 hover:border-neutral-950'
+                  className={`group inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-medium border-b pb-0.5 transition-colors duration-300 ${
+                    project.liveUrl
+                      ? isDarkTheme
+                        ? 'text-white/75 border-transparent hover:text-white hover:border-white'
+                        : 'text-neutral-600 border-transparent hover:text-neutral-950 hover:border-neutral-950'
+                      : isDarkTheme
+                        ? 'text-white border-white/35 hover:border-white'
+                        : 'text-neutral-900 border-neutral-300 hover:border-neutral-950'
                   }`}
                 >
                   <Github className="w-3.5 h-3.5" />
-                  <span>Source</span>
+                  <span>{project.liveUrl ? 'Source' : getDisplayUrl(project.githubUrl)}</span>
                   <ArrowUpRight
-                    className={`w-3.5 h-3.5 transition-colors ${
+                    className={`w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all ${
                       isDarkTheme
-                        ? 'text-white/50 group-hover:text-white'
+                        ? 'text-white/60 group-hover:text-white'
                         : 'text-neutral-400 group-hover:text-neutral-950'
                     }`}
                   />
@@ -281,7 +332,7 @@ export const ProjectsSection: React.FC = () => {
               isDarkTheme ? 'border-white/18' : 'border-neutral-900/12'
             }`}
           >
-            <div className="py-3.5 grid grid-cols-[68px_1fr] sm:grid-cols-[84px_1fr] gap-4 items-baseline">
+            <div className="py-3.5 grid grid-cols-[72px_1fr] sm:grid-cols-[88px_1fr] gap-4 items-baseline">
               <span
                 className={`text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.14em] transition-colors duration-500 ${
                   isDarkTheme ? 'text-white/60' : 'text-neutral-500'
@@ -299,7 +350,7 @@ export const ProjectsSection: React.FC = () => {
             </div>
 
             <div
-              className={`pt-3.5 border-t grid grid-cols-[68px_1fr] sm:grid-cols-[84px_1fr] gap-4 items-baseline transition-colors duration-500 ${
+              className={`pt-3.5 border-t grid grid-cols-[72px_1fr] sm:grid-cols-[88px_1fr] gap-4 items-baseline transition-colors duration-500 ${
                 isDarkTheme ? 'border-white/15' : 'border-neutral-900/10'
               }`}
             >
@@ -367,20 +418,21 @@ export const ProjectsSection: React.FC = () => {
                 isDarkTheme ? 'text-white/70' : 'text-neutral-600'
               }`}
             >
-              Live deployed platforms prioritized first, followed by selected engineering work.
+              Live deployed platforms prioritized first, followed by open-source tools and selected engineering work.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 pt-2">
-            {categories.map((cat) => {
+            {CATEGORIES.map((cat) => {
               const isSelected = selectedCategory === cat;
+              const count = categoryCounts[cat];
               return (
                 <button
                   key={cat}
                   type="button"
                   aria-pressed={isSelected}
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  onClick={() => handleSelectCategory(cat)}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     isSelected
                       ? isDarkTheme
                         ? 'bg-white text-neutral-950 -translate-y-1.5 scale-[1.03] shadow-[0_10px_24px_-6px_rgba(0,0,0,0.45)]'
@@ -390,7 +442,14 @@ export const ProjectsSection: React.FC = () => {
                         : 'bg-[#F0EFEA]/90 text-neutral-700 translate-y-0 scale-100 hover:-translate-y-1.5 hover:scale-[1.03] hover:bg-neutral-200/90 hover:text-neutral-950 hover:shadow-[0_8px_18px_-6px_rgba(17,17,17,0.2)] active:-translate-y-0.5 active:scale-[0.98]'
                   }`}
                 >
-                  {cat}
+                  <span>{cat}</span>
+                  <span
+                    className={`text-[10px] font-mono ${
+                      isSelected ? 'opacity-70' : 'opacity-50'
+                    }`}
+                  >
+                    {count}
+                  </span>
                 </button>
               );
             })}
@@ -402,7 +461,7 @@ export const ProjectsSection: React.FC = () => {
             <p className="text-neutral-600 text-sm">No projects found matching the active filter.</p>
             <button
               type="button"
-              onClick={() => setSelectedCategory('All')}
+              onClick={() => handleSelectCategory('All')}
               className="mt-4 px-4 py-2 rounded-full bg-neutral-950 text-white text-xs font-semibold cursor-pointer"
             >
               Show All Projects
